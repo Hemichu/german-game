@@ -1,0 +1,6 @@
+.venv/
+voices/
+tools/pw/node_modules/
+tools/pw/shots/
+tools/pw/package-lock.json
+__pycache__/
