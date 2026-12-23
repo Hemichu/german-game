@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>German first steps</title>
+
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffd02e"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+@font-face{font-family:Andika;font-weight:400;src:url(fonts/andika-latin-400-normal.woff2)}
+@font-face{font-family:Andika;font-weight:700;src:url(fonts/andika-latin-700-normal.woff2)}
+:root{color-scheme:light dark;--bg:light-dark(#ffd02e,#1b2050);--ink:light-dark(#1c2150,#fff6dc);--card:light-dark(#fff,#2a3070);--soft:light-dark(#fff1b8,#353c85);--red:light-dark(#c9203a,#ff9aa6);--go:#c9203a;--der:#1f5fd0;--die:#c9203a;--das:#1d7a43;--syl:light-dark(#8a2bb0,#e0a8ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Andika,"Comic Neue",Verdana,sans-serif;overflow-x:clip}
+main{max-width:900px;margin:auto;padding:16px 16px 48px}
+h1{font-size:clamp(34px,9vw,52px);line-height:1.05;margin:0 0 8px}h2{font-size:26px;line-height:1.15;margin:32px 0 10px}h3{font-size:20px;margin:0 0 6px}p{margin:0 0 10px}
+button{font:inherit;color:inherit;border:0;border-radius:16px;min-height:48px;padding:8px 16px;background:var(--card);cursor:pointer}
+button:focus-visible{outline:4px solid var(--syl);outline-offset:2px}
+.go{background:var(--go);color:#fff;font-weight:700}
+.card{background:var(--card);border-radius:22px;padding:16px}
+[hidden]{display:none!important}
+.der{color:light-dark(#1f5fd0,#9cc2ff)}.die{color:var(--red)}.das{color:light-dark(#1d7a43,#8fe3b0)}.s1{color:var(--syl)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+nav.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;margin-top:14px}.tabs button{flex:none;font-weight:700}.tabs [aria-selected=true]{background:var(--ink);color:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.wide{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.grid button{text-align:left;line-height:1.25;padding:10px 12px}.st{display:block;font-size:15px;letter-spacing:2px;color:var(--red)}
+.pr{display:block;color:var(--syl);font-size:17px;font-weight:400}.nopr .pr{display:none}
+a{color:var(--red);font-weight:700}ul{margin:0;padding-left:20px}li{margin-bottom:9px}label{display:flex;gap:12px;align-items:center;min-height:48px}input[type=checkbox]{width:26px;height:26px;flex:none;accent-color:var(--go)}
+.road li.gh{padding:6px 0 0;min-height:0}.road li.gh h2{margin:8px 0 12px;background:var(--bg);position:relative;display:inline-block;padding-right:8px}
+.gc{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:15px;margin:4px 0 8px}.gc b{width:100%}.gc span{width:26px;height:26px;border-radius:6px;display:grid;place-items:center;background:var(--soft);font-size:13px}.gc span.on{background:#1d7a43;color:#fff}
+.rec{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}.rec button{background:var(--soft)}.rec .on{background:var(--go);color:#fff}
+canvas.pad{width:100%;height:auto;touch-action:none;background:var(--card);border:3px dashed var(--soft);border-radius:16px;display:block;margin-top:8px}
+.kb{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.kb button{min-width:44px;min-height:44px;padding:4px 10px;background:var(--soft);font-size:20px}
+#ty,#wt{width:100%;font:inherit;font-size:22px;padding:10px 12px;border-radius:14px;border:3px solid var(--soft);background:var(--card);color:var(--ink)}
+table.rep{width:100%;border-collapse:collapse;margin:10px 0}table.rep td{padding:8px;border-top:2px solid var(--soft)}
+label.file{background:var(--card);border-radius:16px;padding:6px 14px;cursor:pointer}label.file input{max-width:200px}
+.rt{min-width:150px;margin-right:6px;background:var(--soft);font-weight:700}
+</style></head><body><main>
+<section id="home">
+<style>
+.hero{display:grid;grid-template-columns:1.1fr 1fr;align-items:end;gap:8px}.hero svg{width:100%;max-height:300px;display:block}.hero>div{align-self:center}
+.pack h3 span{font-size:27px;letter-spacing:.04em;display:block;line-height:1.25}.pack .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.pack button{background:var(--soft)}summary::after{content:"Show";margin-left:auto;color:var(--red)}[open]>summary::after{content:"Hide"}summary{font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer}.pack label{font-size:16px;line-height:1.4;padding:6px 0;border-top:2px solid var(--soft)}
+.sw{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}.sw button{font-size:15px;min-height:44px;padding:6px 12px}
+</style>
+<div class="hero"><div><h1>German first steps</h1><p>Grade 1, from the very first letter. Short rounds with Bo the badger.</p><button class="go" id="next">Play</button><p style="margin-top:10px"><b id="tot">0</b> stars</p></div><svg viewBox="0 0 300 330" role="img" aria-label="Bo the badger holding a big school cone">
+<ellipse cx="140" cy="316" rx="120" ry="11" fill="#1c2150" opacity=".18"/>
+<ellipse cx="96" cy="306" rx="30" ry="14" fill="#23263c"/><ellipse cx="164" cy="306" rx="30" ry="14" fill="#23263c"/>
+<ellipse cx="130" cy="228" rx="86" ry="84" fill="#5a607c"/><ellipse cx="130" cy="242" rx="60" ry="64" fill="#f4ede0"/><path d="M130 272q5 6 0 10" stroke="#b9ab94" stroke-width="4" fill="none" stroke-linecap="round"/>
+<circle cx="70" cy="62" r="20" fill="#23263c"/><circle cx="190" cy="62" r="20" fill="#23263c"/><circle cx="70" cy="64" r="10" fill="#f0a9a0"/><circle cx="190" cy="64" r="10" fill="#f0a9a0"/>
+<ellipse cx="130" cy="106" rx="78" ry="64" fill="#fffaf0"/>
+<path d="M84 55q-32 50 4 98q30-20 24-104z" fill="#23263c"/><path d="M176 55q32 50-4 98q-30-20-24-104z" fill="#23263c"/>
+<circle cx="97" cy="102" r="9" fill="#fff"/><circle cx="163" cy="102" r="9" fill="#fff"/><circle cx="99" cy="103" r="5" fill="#111"/><circle cx="161" cy="103" r="5" fill="#111"/>
+<ellipse cx="130" cy="134" rx="13" ry="9" fill="#111"/><path d="M112 148q18 17 36 0" stroke="#111" stroke-width="4" fill="none" stroke-linecap="round"/>
+<g id="sweets"></g>
+<path d="M176 164L288 178L206 312z" fill="#d9263f"/><path d="M250 173L288 178L206 312z" fill="#a8152c"/><path d="M183 194L275 200L264 219L188 213z" fill="#fff"/><path d="M193 241L250 243L240 260L197 258z" fill="#fff"/>
+<path d="M172 156q15 14 29 5q14 14 30 6q14 14 30 6q14 12 32 2l-4 19L174 178z" fill="#7fd0f5"/>
+<path d="M54 196q-20 48 26 60" stroke="#23263c" stroke-width="24" fill="none" stroke-linecap="round"/><path d="M196 206q26 30 6 46" stroke="#23263c" stroke-width="22" fill="none" stroke-linecap="round"/>
+</svg></div>
+<div class="sw"><button id="tpr"></button><button id="tau"></button></div>
+<nav class="tabs" role="tablist"><button data-t="path">My path</button><button data-t="words">Words</button><button data-t="letters">Letters</button><button data-t="sent">Sentences</button><button data-t="stories">Stories</button><button data-t="watch">Watch and sing</button><button data-t="goal">Am I there?</button><button data-t="help">Help</button></nav>
+<div data-tab="path"><h2>Your path through grade 1</h2><p>Start at Step 0 and go down. About 15 minutes a day, one or two weeks per step. The red button is always the next round. After Step 8, take the final test under “Am I there?”.</p>
+<style>#path{margin-top:14px}#path details{background:var(--card);border-radius:18px;padding:4px 14px}#path li{padding-left:66px;padding-bottom:14px}#path li>b{width:56px;height:56px}#path li::marker{content:""}#path summary{line-height:1.25;padding:8px 0}#path small{font-weight:400}#path .grid{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));margin:8px 0}#path .grid button{background:var(--soft);padding:8px 10px;overflow-wrap:anywhere}#path .grid .go,#path .grid .go .st{background:var(--go);color:#fff}#path .ok>b{background:#1d7a43;color:#fff}#path::before{left:21px}</style>
+<style>.road{list-style:none;margin:0;padding:0;position:relative}.road::before{content:"";position:absolute;left:25px;top:20px;bottom:40px;width:14px;border-radius:9px;background:var(--ink)}.road li{position:relative;padding:0 0 18px 76px;min-height:82px;margin:0}.road li>b{position:absolute;left:0;top:0;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:5px solid var(--ink);font-size:20px}.road li.now>b{background:var(--go);color:#fff}.road p{margin:0 0 4px}</style><ol class="road" id="path"></ol></div><div data-tab="words"><h2>First words</h2><p>Every word set in one place.</p><div class="grid" id="sets"></div><h2>Tricky words</h2><p id="hardn"></p><button id="hard" class="go">Practise my mistakes</button></div>
+<div data-tab="letters"><h2>Letters to stories</h2><p>Six packs, in the letter order of the Lola books. Syllables, Spell and Read use only letters you have met. Each pack ends with four steps outside the app. They get harder as you do.</p><div class="grid wide" id="packs"></div></div>
+<div data-tab="sent"><h2>Sentence workshop</h2><p>One small idea at a time: see it, fill the gap, build the sentence. </p><div class="grid wide" id="work"></div></div>
+<div data-tab="stories"><h2>Stories</h2><p>Longer stories with questions in German. Tap a line to hear it. </p><div class="grid wide" id="long"></div></div>
+<div data-tab="watch"><h2>Watch, sing and read</h2><p>The step an app cannot do for you: hearing lots of real German. These links need internet. What is free or available depends on your country.</p>
+<div class="card"><h3>15 minutes, three times</h3><p>Watch the same short clip three times. First just enjoy it. Then listen for five words you know. Then stop after a sentence and say it out loud.</p></div><h2>The bigger list, grade by grade</h2><p>Your step-by-step tasks are inside each pack, under Letters. This is what comes later.</p><div class="grid wide"><div class="card"><h3>Grade 1 (start to A1)</h3><ul><li><a href="https://www.youtube.com/results?search_query=Peppa+Pig+Deutsch+Offizieller+Kanal">Peppa Wutz</a> Five-minute episodes about everyday life. Official German YouTube channel; also on Netflix in some countries.</li><li><a href="https://www.die-maus.de">Die Sendung mit der Maus</a> Short films and cartoons. Watch the wordless mouse clips first, then the “how is it made” films.</li><li><a href="https://www.youtube.com/results?search_query=Die+Sendung+mit+dem+Elefanten">Die Sendung mit dem Elefanten</a> The slower, simpler sister show for small children.</li><li><a href="https://www.youtube.com/results?search_query=Kinderlieder+Alle+meine+Entchen+mit+Text">Songs: Alle meine Entchen, Bruder Jakob, Backe backe Kuchen, Hänschen klein</a> Old songs nearly every German child knows. Pick a version with the words on screen.</li><li><b>Sport and AI:</b> read “Das Fußballspiel” and “Der kluge Roboter” in Stories. Real websites are still too hard here.</li></ul></div><div class="card"><h3>Grade 2 (about A1)</h3><ul><li><a href="https://www.youtube.com/results?search_query=CHECKER+WELT+Checker+Tobi">Checker Tobi</a> One question per show, lots to see. YouTube channel: CHECKER WELT.</li><li><a href="https://miniklexikon.zum.de/wiki/Hauptseite">MiniKlexikon</a> A children’s encyclopedia in very simple German. Look up Fußball, then your favourite animal.</li><li><a href="https://learngerman.dw.com/de/nicos-weg/c-36519687">Nicos Weg A1</a> Free video course from Deutsche Welle. Better for teens and adults.</li></ul></div><div class="card"><h3>Grades 3 and 4 (about A2)</h3><ul><li><a href="https://www.zdf.de/kinder/logo">logo!</a> Daily news for children, sport included.</li><li><a href="https://www.youtube.com/results?search_query=Löwenzahn+ZDFtivi">Löwenzahn</a> Nature and technology, told as a story.</li><li><a href="https://klexikon.zum.de">Klexikon</a> The full children’s encyclopedia: sports, robots, countries.</li><li><a href="https://www.ohrka.de">Ohrka</a> Free audio stories. Good for ears only.</li><li><a href="https://www.youtube.com/results?search_query=SRF+Kids+News+Künstliche+Intelligenz+erklärt">KI erklärt, SRF Kids News</a> AI in one short video. KI is the German word for AI.</li></ul></div><div class="card"><h3>Grades 5 and 6 (about B1)</h3><ul><li><a href="https://www.youtube.com/results?search_query=Wissen+macht+Ah">Wissen macht Ah!</a> Fast, funny science questions.</li><li><a href="https://www.hanisauland.de">HanisauLand</a> Politics and history for children, with comics.</li><li><a href="https://www.bpb.de/kurz-knapp/lexika/das-junge-politik-lexikon/577327/kuenstliche-intelligenz-ki/">KI in the bpb children’s lexicon</a> What AI is and is not, in clear German.</li><li><a href="https://www.sportschau.de">Sportschau</a> Match reports. Pick a game you already watched.</li></ul></div><div class="card"><h3>High school (B2 to C1)</h3><ul><li><a href="https://www.youtube.com/results?search_query=Langsam+gesprochene+Nachrichten+DW">Langsam gesprochene Nachrichten</a> Real news, read slowly, with the text. B2 to C1.</li><li><a href="https://www.youtube.com/results?search_query=MrWissen2go+Geschichte">MrWissen2go</a> History and politics the way school teaches it.</li><li><a href="https://www.tagesschau.de">tagesschau</a> The main daily news.</li></ul></div></div></div>
+<div data-tab="goal"><h2>Am I done with grade 1?</h2><p>Take the test when most rounds have two stars. Then tick what you can do without help.</p><button class="go" id="exam">Final test: 25 questions</button><p id="exr" style="margin-top:10px"></p><div class="card" id="can"></div>
+<h2>The road to high school in German</h2>
+<ol class="road">
+<li class="now"><b>1</b><h3>Grade 1: you are here</h3><p>All the letters, first words, der die das. Read a four-line story and introduce yourself.</p></li>
+<li><b>2</b><h3>Grade 2: about A1</h3><p>Verbs for every person, plurals, questions, den and einen. Read a page. Talk about your day.</p></li>
+<li><b>3–4</b><h3>Grades 3 and 4: about A2</h3><p>Talk about yesterday, use dem and der after mit, join ideas with weil. Read children’s books. Write a short letter.</p></li>
+<li><b>5–6</b><h3>Grades 5 and 6: about B1</h3><p>All four cases, longer sentences, giving reasons. Retell a text. Learn the words of maths, science and history.</p></li>
+<li><b>Go</b><h3>High school: about B2, later C1</h3><p>Read textbooks, follow lessons at full speed, write essays, present and argue a point.</p></li>
+</ol>
+<p>Reading and writing can match a German child, grade by grade. Speaking and listening take longer: a German six-year-old has already heard German all day for years. Close that gap with real talk and the Watch and sing list.</p><p style="font-size:15px">Levels are a rough guide. Each school sets its own entry rules.</p></div>
+<div data-tab="help"><h2>How to read the pronunciation</h2>
+<style>.ch{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px}.ch table{width:100%;border-collapse:collapse}.ch td{padding:4px 6px 4px 0;vertical-align:top;border-top:2px solid var(--soft)}.ch td:first-child{font-weight:700}</style>
+<div class="card"><p>The purple line is German written with English sounds, for example <b>ba-NAH-nuh</b>. Say the CAPITALS louder. It is close, not perfect, so trust the audio first.</p><div class="ch"><table><tr><td>kh</td><td>a soft scrape, like Scottish “loch”; lighter in “ich”</td></tr><tr><td>ü</td><td>say “ee” with round lips</td></tr><tr><td>ö</td><td>say “ay” with round lips</td></tr><tr><td>uh</td><td>a weak sound, like the end of “sofa”</td></tr></table><table><tr><td>igh</td><td>as in “high”</td></tr><tr><td>ow</td><td>as in “cow”</td></tr><tr><td>u, uu</td><td>short, as in “put”</td></tr><tr><td>ay</td><td>like “day” cut off before the y. Never “ee”: B is beh, not bee</td></tr><tr><td>ah, oh</td><td>long and steady</td></tr></table></div></div>
+<h2>Cheat sheet</h2><div class="ch">
+<div class="card"><h3>Every noun has a colour</h3><p><b class="der">der</b> Hund, <b class="die">die</b> Katze, <b class="das">das</b> Pony. All three mean “the”. Learn the word and its article together.</p><p>Words ending in <b>-e</b> are often <b class="die">die</b>: die Nase, die Hose. Not always: der Hase, das Auge.</p><p>More than one of anything is always <b class="die">die</b>: die Hunde.</p><p>A / an: <b class="der">ein</b> Hund, <b class="die">eine</b> Katze, <b class="das">ein</b> Pony.</p></div>
+<div class="card"><h3>Sounds that trick English readers</h3><table>
+<tr><td>ei</td><td>“eye”: Eis</td></tr><tr><td>ie</td><td>“ee”: Biene</td></tr><tr><td>eu, äu</td><td>“oy”: Eule, Bäume</td></tr><tr><td>au</td><td>“ow”: Haus</td></tr><tr><td>w</td><td>English v: Wal</td></tr><tr><td>v</td><td>usually f: Vogel</td></tr><tr><td>z</td><td>ts: Zebra</td></tr><tr><td>s + vowel</td><td>English z: Sonne</td></tr><tr><td>st, sp</td><td>“sht”, “shp” at the start: Stern</td></tr><tr><td>j</td><td>English y: Jacke</td></tr><tr><td>ß</td><td>sharp s: Fuß</td></tr></table></div>
+<div class="card"><h3>One letter matters</h3><p><b class="das">das</b> Buch 📖 is a book. <b class="der">der</b> Bauch is a belly. Only the <b>a</b> is different, so read slowly.</p><h3>Big letters</h3><p>Every noun starts with a capital, even mid-sentence: Der <b>H</b>und will das <b>B</b>rot.</p><h3>Syllables</h3><p>Clap long words in pieces: <b>Ba</b><b class="s1">na</b><b>ne</b>, three claps.</p></div>
+<div class="card"><h3>I am, I have</h3><table><tr><td>ich</td><td>bin</td><td>habe</td></tr><tr><td>du</td><td>bist</td><td>hast</td></tr><tr><td>er, sie, es</td><td>ist</td><td>hat</td></tr><tr><td>wir</td><td>sind</td><td>haben</td></tr><tr><td>ihr</td><td>seid</td><td>habt</td></tr><tr><td>sie, Sie</td><td>sind</td><td>haben</td></tr></table></div>
+<div class="card"><h3>Build a sentence</h3><p>The verb is second: Ich <b>habe</b> ein Buch.</p><p>For a yes/no question the verb jumps to the front: <b>Hast</b> du ein Buch?</p><p>Question words come first: <b>Wer</b> (who), <b>Was</b> (what), <b>Wo</b> (where).</p><p>No: Das ist <b>kein</b> Hund. Not: Ich bin <b>nicht</b> müde.</p></div>
+</div>
+<p style="margin-top:28px;font-size:15px">Letter order follows Einsterns Schwester, Erstlesen (the “Lola” books, Cornelsen Verlag). All exercises, stories, rhymes and drawings here are original. Independent practice, not a Cornelsen product. Voice: Thorsten, a free (CC0) computer voice.</p><button id="reset">Reset my stars</button></div>
+</section>
+<section id="game" hidden>
+<style>
+.top{display:flex;gap:12px;align-items:center;margin-bottom:14px}.top i{flex:1;height:14px;border-radius:9px;background:var(--card);overflow:hidden}.top i b{display:block;height:100%;background:var(--go);transition:width .3s}
+#stage{text-align:center;max-width:540px;margin:auto}#stage .card{padding:20px 16px;margin-bottom:14px}
+.pic{font-size:84px;line-height:1.2}.big{font-size:34px;line-height:1.25;font-weight:700;overflow-wrap:anywhere}.let{font-size:80px;line-height:1.1;font-weight:700}
+.opts{display:grid;gap:10px}.opts.c3{grid-template-columns:repeat(3,1fr)}.opts button,.tiles button{font-size:20px;font-weight:700;min-height:58px;line-height:1.25}
+.opts .ok{background:#1d7a43;color:#fff}.opts .no{background:#5d6078;color:#fff}.opts .bder{background:var(--der);color:#fff}.opts .bdie{background:var(--die);color:#fff}.opts .bdas{background:var(--das);color:#fff}.dim{opacity:.35}
+.tiles{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.slot{min-height:54px;border-bottom:4px dashed var(--ink);margin:10px auto;max-width:360px}
+#fb{min-height:60px;margin:12px 0}.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.nav{display:flex;gap:10px}.nav button{flex:1}.story{text-align:left;display:grid;gap:8px}.story button{background:var(--soft);text-align:left;font-size:20px;line-height:1.35}.story em{display:block;font-size:16px;font-style:normal}.noen .story em{display:none}
+.ears{display:inline-flex;gap:8px;margin-top:8px}.ears button{background:var(--soft)}.ex{text-align:left}.ex p{font-size:20px;margin:12px 0 0}
+</style>
+<div class="top"><button id="quit" aria-label="Close and go back">Close</button><i><b id="bar"></b></i></div><div id="stage"></div>
+</section></main>
+<script src="data.js"></script><script src="data2.js"></script><script src="pron.js"></script><script src="au.js"></script><script src="app.js"></script></body></html>
