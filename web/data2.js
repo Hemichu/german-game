@@ -398,3 +398,6 @@ const CITY=['Hamburg','Bremen','Hannover','Berlin','Potsdam','Leipzig','Dresden'
 const STEPS=['einen Schritt','zwei Schritte','drei Schritte'],DIRS=[['nach links',-1,0],['nach rechts',1,0],['nach oben',0,-1],['nach unten',0,1]];
 const robSay=(n,d)=>'Geh '+STEPS[n]+' '+DIRS[d][0]+'.';
 const tapSay=n=>'Tipp auf '+(n.a==='der'?'den':n.a)+' '+n.s+'!';
+// read-along: story sentences split into words (punctuation stays on screen, the word alone is spoken); names get a picture in the scene strip
+const toks=s=>s.split(/\s+/).filter(Boolean).map(w=>[w,w.replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu,'')]);
+const NAMES={Bo:'🦡',Robo:'🤖',Lena:'👧',Tim:'👦',Ali:'👦🏽',Mia:'👧🏼',Leo:'👦🏻',Oma:'👵',Opa:'👴',Mama:'👩',Papa:'👨',Wolf:'👩‍🏫',Berg:'👨‍🏫',Messi:'⚽',Computer:'💻',Sonne:'☀️',Regen:'🌧️',Schnee:'❄️'};

@@ -18,4 +18,5 @@ L2X.concat(L1X).forEach(l=>{l[2].forEach(a);l[3].forEach(q=>a(q[0]))});
 WR2X.forEach(w=>a(w[1]));
 for(let n=0;n<3;n++)for(let d=0;d<4;d++)a(robSay(n,d));
 NOUNS.forEach(n=>a(tapSay(n)));
+R.concat(R1X,R2,R2X).forEach(r=>r[2].forEach(l=>toks(l[0]).forEach(t=>a(t[1]))));
 console.log(JSON.stringify([...o]));

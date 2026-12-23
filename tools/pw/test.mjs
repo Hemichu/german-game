@@ -40,6 +40,12 @@ for (const [name, viewport] of [['phone', { width: 390, height: 844 }], ['deskto
   const ids = await g.evaluate(() => [...new Set(['today', ...Object.keys(GAME), 'gF', ...order, 'exam', 'x1', 'x2', 'warm', 'hard', ...Object.keys(DR).map(k => 'd' + k), ...LI.map((_, i) => 'l' + i), ...S.map((_, i) => 's' + i), ...W.map((_, i) => 'w' + i), ...R.map((_, i) => 'r' + i)])]);
   for (const [id, shot] of [['dP2', 'drill'], [await g.evaluate(() => 'l' + (G2L + 1)), 'listen'], ['m1', 'write'], ['c9', 'check'], [await g.evaluate(() => 'r' + (G2R + 1)), 'story']]) {
     await g.evaluate(i => play(i), id); for (let k = 0; k < 2; k++) if (await g.$('#cn')) await g.click('#cn'); await g.screenshot({ path: `${SHOTS}/${name}-${shot}.png`, fullPage: true }); await g.evaluate(() => home()) }
+  // read-along: tap Read to me, a sentence and a word must light up while the audio plays
+  await g.evaluate(() => play('r0')); await g.click('[data-ra=""]');
+  const lit = await g.waitForFunction(() => document.querySelector('#stage .ra.on') && document.querySelector('#stage .w.hl'), null, { timeout: 8000 }).then(() => true, () => false);
+  const words = await g.evaluate(() => document.querySelectorAll('#stage .w[data-say]').length + '/' + document.querySelectorAll('#stage .w').length);
+  console.log(`[${name}] read-along: word lit up ${lit}, tappable words ${words}`); if (!lit) fail++;
+  await g.screenshot({ path: `${SHOTS}/${name}-readalong.png`, fullPage: true }); await g.click('[data-ra=x]'); await g.evaluate(() => home());
   const r = await g.evaluate(PLAY, ids);
   const st = await g.evaluate(() => ({ stars: Object.values(D.s).reduce((a, b) => a + b, 0), cards: Object.keys(D.g).length, srs: Object.keys(D.r).length, exams: D.e }));
   console.log(`[${name}] played ${r.rounds} rounds offline. Problems: ${r.out.length ? r.out.join(' | ') : 'none'}`); if (r.out.length) fail++;
