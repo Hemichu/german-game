@@ -58,12 +58,12 @@ const STEP=[
 // every step ends with a writing round (grade 1: the pad task; grade 2: mN above) and a step check that earns a green card
 const r2x=i=>'r'+(G2RX+i),l1x=i=>'l'+(G1LX+i),l2x=i=>'l'+(G2LX+i);
 [[2,[l1x(0)]],[3,[l1x(1)]],[6,[l1x(2)]],[7,[l1x(3)]],[9,['m8']],[10,[r2x(2),l2x(3),'m9']],[11,[r2x(1),l2x(0),'m10']],[12,[r2x(0),l2x(1),'m11']],[13,['m12']],[14,[r2x(3),l2x(2),'m13']],[15,[r2x(4),'m14']],[16,[r2x(5),'m15']]].forEach(([i,a])=>STEP[i].ids.push(...a));
-[[2,['dF1']],[4,['dM1']],[6,['dM1']],[9,['dM2']],[12,['dF2']],[13,['dM2']]].forEach(([i,a])=>STEP[i].ids.push(...a));
+[[3,['dT1']],[5,['dT1']],[7,['dS1']],[8,['dS1']],[10,['dS2']],[16,['dS2']],[2,['dF1']],[4,['dM1']],[6,['dM1']],[9,['dM2']],[12,['dF2']],[13,['dM2']]].forEach(([i,a])=>STEP[i].ids.push(...a));
 [[0,[0,11]],[1,[1]],[2,[3]],[3,[2,9]],[4,[4]],[5,[5]],[6,[6,10]],[7,[7,8]],[9,[14,17]],[10,[12]],[11,[13]],[12,[18]],[13,[19]],[15,[15,16]]].forEach(([i,a])=>STEP[i].ids.push(...a.map(k=>'t'+k)));
 STEP.forEach((s,i)=>{if(s.gr===1)s.ids.push('h'+i);s.ids.push('c'+i);if(s.gr===2)s.m=M2[i-9]});
 const order=STEP.flatMap(s=>s.ids);
-const DR={A1:'der die das: grade 1',A2:'der die das: grade 2',V1:'Verb forms: grade 1',V2:'Verb forms: grade 2',P2:'Plurals',H2:'hat or ist?',Q2:'Past words: gespielt',D1:'Dictation: grade 1',D2:'Dictation: grade 2',N1:'Numbers to 20',N2:'Numbers to 100',M1:'Mathe: grade 1',M2:'Mathe: grade 2',F1:'Kunst: colours and shapes',F2:'Kunst: tap the shape'};
-const SUBJ=[['Mathe','🔢',['dN1','dM1','dN2','dM2']],['Kunst','🎨',['dF1','dF2']],['Deutsch','📖',['dA1','dD1','dA2','dD2','dP2']],['Sport','⚽',['gP','r'+(G2R+1),'r'+(G2R+5),'r'+(G2R+7),'r'+(G2RX+1),'t13']],['Musik','🎵',Y2.map((_,i)=>'y'+i)],['Sachunterricht','🌱',['r'+(G2R+4),'r'+(G2R+12),'l'+(G1LX+1),'l'+(G1LX+3)]]];
+const DR={A1:'der die das: grade 1',A2:'der die das: grade 2',V1:'Verb forms: grade 1',V2:'Verb forms: grade 2',P2:'Plurals',H2:'hat or ist?',Q2:'Past words: gespielt',D1:'Dictation: grade 1',D2:'Dictation: grade 2',N1:'Numbers to 20',N2:'Numbers to 100',T1:'Trace and write: grade 1',S1:'Dictation: sentences grade 1',S2:'Dictation: sentences grade 2',M1:'Mathe: grade 1',M2:'Mathe: grade 2',F1:'Kunst: colours and shapes',F2:'Kunst: tap the shape'};
+const SUBJ=[['Mathe','🔢',['dN1','dM1','dN2','dM2']],['Kunst','🎨',['dF1','dF2']],['Deutsch','📖',['dT1','dS1','dS2','dA1','dD1','dA2','dD2','dP2']],['Sport','⚽',['gP','r'+(G2R+1),'r'+(G2R+5),'r'+(G2R+7),'r'+(G2RX+1),'t13']],['Musik','🎵',Y2.map((_,i)=>'y'+i)],['Sachunterricht','🌱',['r'+(G2R+4),'r'+(G2R+12),'l'+(G1LX+1),'l'+(G1LX+3)]]];
 const GM={gP:'⚽ Penalty shootout',gR:'🤖 Robot directions',gF:'👂 Frau Wolf says',gM:'🃏 Memory pairs',gS:'⏱️ Speed round'};
 const label=id=>GM[id]?GM[id]:id==='hard'?'Tricky words':id==='exam'?'Quick test':id==='warm'?'Warm-up':id[0]==='x'?'Grade '+id[1]+' exam':id[0]==='c'?'👑 Boss: step check':id[0]==='d'?'🔁 '+DR[id.slice(1)]:id[0]==='l'?'👂 '+LI[+id.slice(1)][0]:id[0]==='t'?'💬 '+TALK[+id.slice(1)][0]:id[0]==='k'?'🎙️ Speak':/^[mh]\d/.test(id)?'✍️ Write':id[0]==='y'?'🎵 '+((Y2[+id.slice(1)]||[['Rhyme']])[0][0]).replace(/[,.!?]+$/,''):id[0]==='s'?S[+id.slice(1)][0]:id[0]==='w'?W[+id.slice(1)][0]:id[0]==='r'?R[+id.slice(1)][0]:'Pack '+(+id[1]+1)+', '+K[id[2]];
 
@@ -98,7 +98,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('.rb,.pb');
 // writing pad: finger or pen on lined paper, optional faint letters to trace
 const padW=g=>`<canvas class="pad" width="900" height="560" data-g="${esc(g||'')}" aria-label="Writing pad: write with your finger"></canvas><div class="nav"><button class="pclr">Clear</button></div>`;
 function initPads(){document.querySelectorAll('canvas.pad').forEach(c=>{if(c._blank)return;const x=c.getContext('2d'),ink=getComputedStyle(document.body).color;
- const blank=()=>{x.clearRect(0,0,c.width,c.height);x.lineWidth=2;x.strokeStyle='rgba(128,128,170,.45)';[140,280,420].forEach(y=>{x.beginPath();x.moveTo(0,y);x.lineTo(c.width,y);x.stroke()});if(c.dataset.g){x.fillStyle='rgba(128,128,170,.28)';x.font='110px Andika,sans-serif';x.fillText(c.dataset.g,24,390)}};
+ const blank=()=>{x.clearRect(0,0,c.width,c.height);x.lineWidth=2;x.strokeStyle='rgba(128,128,170,.45)';[140,280,420].forEach(y=>{x.beginPath();x.moveTo(0,y);x.lineTo(c.width,y);x.stroke()});if(c.dataset.g){x.fillStyle='rgba(128,128,170,.28)';x.font=Math.min(230,Math.floor(1500/c.dataset.g.length))+'px Andika,sans-serif';x.fillText(c.dataset.g,24,420)}};
  blank();c._blank=blank;let on=false;const pt=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
  c.onpointerdown=e=>{on=true;c.setPointerCapture(e.pointerId);x.beginPath();x.moveTo(...pt(e));x.strokeStyle=ink;x.lineWidth=9;x.lineCap=x.lineJoin='round'};
  c.onpointermove=e=>{if(on){x.lineTo(...pt(e));x.stroke()}};c.onpointerup=c.onpointercancel=()=>on=false;
@@ -164,7 +164,11 @@ const KU={F1:()=>[...FARB.map(c=>({id:'FC'+c[0],h:`<div style="width:110px;heigh
   ...FORM.map(f=>({id:'FF'+f[1],h:shp(f[1],hex(FARB2[f[1].length%5])),ask:'Welche Form ist das?',o:shuf([fn(f),...shuf(FORM.filter(x=>x!==f).map(fn)).slice(0,2)]),a:fn(f),x:`<b>${fn(f)}</b>`,v:fn(f),sk:'r'}))],
  F2:()=>FORM.flatMap(f=>FARB2.map(c=>{const me=shp(f[1],hex(c)),other=shuf(FORM.flatMap(g=>FARB2.map(d=>[g,d])).filter(([g,d])=>g!==f||d!==c)).filter(([g,d])=>g===f||d===c).slice(0,3).map(([g,d])=>shp(g[1],hex(d)));
   return{id:'FT'+f[1]+c,h:`<div class="big">🎨 Frau Wolf sagt …</div>${ear(formSay(f,c))}`,ask:'Tap the right shape.',o:shuf([me,...other]),a:me,c:'pics',x:`<b>${formSay(f,c)}</b>`,v:formSay(f,c),snd:1,sk:'l'}}))};
-const DQ={M1:()=>[...MA1.map(m=>qMa(...m)),...uniq(NN(1)).filter(n=>n.g===1&&n.p!=='-').flatMap(n=>rng(2,10).map(k=>qMa(cntSay(n),k,`<div style="font-size:34px;line-height:1.3">${n.e.repeat(k)}</div>`)))],M2:()=>MA2.map(m=>qMa(...m)),...KU,A1:()=>NN(1).map(qAn),A2:()=>NOUNS.filter(n=>n.g===2).map(qAn),V1:()=>NV(1).flatMap(v=>v.f.map((_,p)=>qVb(v,p))),V2:()=>VERBS.filter(v=>v.g===2).flatMap(v=>v.f.map((_,p)=>qVb(v,p))),P2:()=>NOUNS.filter(n=>n.p!=='-').map(qPl),H2:()=>VERBS.map(qPf),Q2:()=>VERBS.map(qPp),D1:()=>NN(1).map(n=>qDi(n,1)),D2:()=>NOUNS.filter(n=>n.g===2).map(n=>qDi(n,2)),N1:()=>rng(0,21).map(n=>qNm(n,20)),N2:()=>rng(0,101).map(n=>qNm(n,100))};
+// writing: trace a word on the pad (self-check), and sentence dictation typed from the story audio
+const qTr=n=>({id:'TR'+n.s,h:`<div class="big">${n.e} ${n.s}</div>${ear(n.a+' '+n.s)}${padW(n.s)}`,ask:'Trace the grey letters, then write the word once more by yourself.',k:1,pad:1,kq:'Did you write it neatly?',x:n.s,v:n.a+' '+n.s,sk:'w'});
+const qDs=(t,g)=>({id:'DS'+t,h:`<div class="big">Write the sentence you hear.</div>${ear(t)}<p>${g>1?'Nouns start with a capital letter.':'Small or capital letters are both fine.'} You can leave out . , ! ?</p>`,ask:'Type it:',ty:t,ci:g<2,x:`<b>${t}</b>`,v:t,snd:1,sk:'w'});
+const sents=(rs,max)=>[...new Set(rs.flatMap(r=>r[2].map(l=>l[0])))].filter(t=>AU[t]&&t.split(' ').length<=max);
+const DQ={T1:()=>NN(1).filter(n=>n.s.length<=6).map(qTr),S1:()=>sents([...R.slice(0,G2R)],5).map(t=>qDs(t,1)),S2:()=>sents(R.slice(G2R),7).map(t=>qDs(t,2)),M1:()=>[...MA1.map(m=>qMa(...m)),...uniq(NN(1)).filter(n=>n.g===1&&n.p!=='-').flatMap(n=>rng(2,10).map(k=>qMa(cntSay(n),k,`<div style="font-size:34px;line-height:1.3">${n.e.repeat(k)}</div>`)))],M2:()=>MA2.map(m=>qMa(...m)),...KU,A1:()=>NN(1).map(qAn),A2:()=>NOUNS.filter(n=>n.g===2).map(qAn),V1:()=>NV(1).flatMap(v=>v.f.map((_,p)=>qVb(v,p))),V2:()=>VERBS.filter(v=>v.g===2).flatMap(v=>v.f.map((_,p)=>qVb(v,p))),P2:()=>NOUNS.filter(n=>n.p!=='-').map(qPl),H2:()=>VERBS.map(qPf),Q2:()=>VERBS.map(qPp),D1:()=>NN(1).map(n=>qDi(n,1)),D2:()=>NOUNS.filter(n=>n.g===2).map(n=>qDi(n,2)),N1:()=>rng(0,21).map(n=>qNm(n,20)),N2:()=>rng(0,101).map(n=>qNm(n,100))};
 S.forEach(s=>{if(s[2])s[1].abc=1});
 const every=()=>[...P.flatMap((p,i)=>[...p.l.map(l=>qL(i,l)),...p.w.flatMap(w=>[qB(i,w),qC(i,w),qA(w),qH(p.w,w)]),...p.s.flatMap(s=>[qS(s),qS(s,1)]),...T[i].map(qK)]),...S.flatMap(s=>s[1].map((x,i)=>qW(s[1],x,i%3))),...W.flatMap(w=>[...w[3].map(qG),...w[4].map(qO)])];
 let ALLQ=null;const allQ=()=>ALLQ||(ALLQ=[...new Map([...every(),...Object.values(DQ).flatMap(f=>f())].filter(q=>!q.k).map(q=>[q.id,q])).values()]);
@@ -231,19 +235,19 @@ function card(){const c=G.cards[G.i];bar();if(c.en)$('stage').classList.add('noe
 const strict=()=>/^(exam|[xc]\d)/.test(G.id);
 function ask(){bar();const q=G.q[0];if(!q)return end();let bad=false,pos=0,tries=0;const exam=strict(),isArt=/art/.test(q.c);if(q.lst)LIST=q.lst;
  $('stage').innerHTML=`<div class="card">${q.h}${q.b?'<div class="slot big" id="slot"></div>':''}</div><p><b>${q.ask}</b></p>`+(q.b?`<div class="tiles">${q.t.map(t=>`<button>${t}</button>`).join('')}</div>`:q.ty?`<p><input type="text" id="ty" lang="de" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type your answer"></p>${kbd}<p><button class="go" id="tyok">Check</button></p>`:q.k?'':`<div class="opts ${q.c||''}">${q.o.map(o=>`<button class="${isArt?'b'+o:''}">${o}</button>`).join('')}</div>`)+'<div id="fb" aria-live="polite"></div>';
- if(q.snd)say(q.v);
+ if(q.snd)say(q.v);if(q.pad)initPads();
  const bs=[...$('stage').querySelectorAll('.opts button,.tiles button')];
  const wrong=b=>{if(!bad){bad=true;G.miss++;G.bad.add(q.id);D.h[q.id]=1;srs(q.id,0);save()}if(b){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}};
  const right=()=>{bs.forEach(b=>b.disabled=true);G.q.shift();const again=bad&&!exam&&(q.re||0)<2;
   if(again)G.q.push({...q,re:(q.re||0)+1,o:isArt?q.o:q.o&&shuf(q.o),t:q.t&&shuf(q.t)});else{G.done++;if(!bad&&!q.re){delete D.h[q.id];srs(q.id,1)}}save();
   $('fb').innerHTML=`<p style="font-size:20px">${again?'Got it. You’ll see this one again.':bad?'Got it.':['Super!','Toll!','Prima!','Genau!'][Math.random()*4|0]}<br>${q.x}${pr(q.v)}</p>${ear(q.v)}<p style="margin-top:10px"><button class="go" id="nx">Next</button></p>`;bar();$('nx').onclick=ask;$('nx').focus({preventScroll:true});$('nx').scrollIntoView({block:'nearest'});if(q.v)auto(q.v)};
- if(q.ty){const inp=$('ty'),nm=t=>t.trim().replace(/\s+/g,' ').replace(/[.!]$/,''),go=()=>{const v=nm(inp.value);if(!v)return;const ok=q.ci?v.toLowerCase()===q.ty.toLowerCase():v===q.ty;
+ if(q.ty){const inp=$('ty'),nm=t=>t.trim().replace(/[.,!?;:]/g,'').replace(/\s+/g,' '),go=()=>{const v=nm(inp.value);if(!v)return;const ok=q.ci?v.toLowerCase()===nm(q.ty).toLowerCase():v===nm(q.ty);
    if(ok){inp.disabled=true;$('tyok').disabled=true;right();return}tries++;wrong(null);
    if(tries<2){$('fb').innerHTML=`<p>Not quite${v.toLowerCase()===q.ty.toLowerCase()?': check the capital letters':''}. Listen again and try once more.</p>`;say(q.v);inp.select()}else{inp.disabled=true;$('tyok').disabled=true;right();$('fb').insertAdjacentHTML('afterbegin',`<p>You wrote: <s>${esc(v)}</s></p>`)}};
   $('tyok').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};if(!matchMedia('(pointer:coarse)').matches)inp.focus()}
  if(q.rt){$('fb').innerHTML=`${recW('X'+q.id,q.v)}<div class="card" style="margin-top:10px"><p><b>For the marker:</b> a model answer is “${q.x}”. Listen to the recording, then choose.</p>${RUBRIC.map((r,i)=>`<p><button class="rt" data-r="${3-i}">${r[0]}</button> ${r[1]}</p>`).join('')}</div>`;
   $('fb').querySelectorAll('.rt').forEach(b=>b.onclick=()=>{G.rate.push(+b.dataset.r);G.q.shift();G.done++;ask()});return}
- if(q.k){$('fb').innerHTML='<button class="go" id="sh">Show me</button>';$('sh').onclick=()=>{$('fb').innerHTML=`<div class="card big">${q.x}${pr(q.v)}</div>${ear(q.v)}${q.v?recW(q.id,q.v):''}<p style="margin-top:12px">Did you say it?</p><div class="nav"><button id="kn">Not yet</button><button class="go" id="ky">Yes</button></div>`;if(q.v)say(q.v);
+ if(q.k){$('fb').innerHTML='<button class="go" id="sh">Show me</button>';$('sh').onclick=()=>{$('fb').innerHTML=`<div class="card big">${q.x}${pr(q.v)}</div>${ear(q.v)}${q.v?recW(q.id,q.v):''}<p style="margin-top:12px">${q.kq||'Did you say it?'}</p><div class="nav"><button id="kn">Not yet</button><button class="go" id="ky">Yes</button></div>`;if(q.v)say(q.v);
   const go=ok=>{G.q.shift();if(ok||q.re>1||q.rec){G.done++;if(!q.re)delete D.h[q.id]}else{G.miss++;D.h[q.id]=1;G.q.push({...q,re:(q.re||0)+1})}save();ask()};$('kn').onclick=()=>go(0);$('ky').onclick=()=>go(1)}}
  bs.forEach((b,i)=>b.onclick=()=>{
   if(q.b){if(b.textContent===q.b[pos]){$('slot').insertAdjacentHTML('beforeend',`<span class="${pos%2&&q.id[0]==='B'?'s1':''}">${q.b[pos]}</span>${q.j}`);b.style.visibility='hidden';if(++pos===q.b.length)right()}else wrong(b)}
@@ -270,7 +274,7 @@ const curGr=()=>(STEP.find(s=>s.ids.some(o=>!D.s[o]))||{gr:2}).gr;
 const uniq=ns=>ns.filter(n=>ns.filter(m=>m.e===n.e).length===1); // nouns whose picture is not shared, so the picture alone is a fair answer
 // today's 15 minutes: review, the next new round, a drill, a listening piece, speaking, and a game. Changes every day.
 function todayPlan(){const t=today(),gr=curGr(),nx=order.filter(o=>!D.s[o]),due=allQ().some(q=>D.r[q.id]&&D.r[q.id][1]<=t);
- const dr=(gr>1?['A2','V2','P2','H2','Q2','D2','N2','M2','F2']:['A1','V1','D1','N1','M1','F1']),ls=LI.map((_,i)=>'l'+i).filter((x,i)=>LGR[i]===gr),sp=gr>1?K2.map((_,i)=>'k'+i):P.map((_,i)=>'p'+i+'4');
+ const dr=(gr>1?['A2','V2','P2','H2','Q2','D2','N2','M2','F2','S2']:['A1','V1','D1','N1','M1','F1','T1','S1']),ls=LI.map((_,i)=>'l'+i).filter((x,i)=>LGR[i]===gr),sp=gr>1?K2.map((_,i)=>'k'+i):P.map((_,i)=>'p'+i+'4');
  const pickNew=a=>a.find(x=>!D.s[x])||a[t%a.length];
  return[...new Set([due?'warm':null,nx[0],nx[1],'d'+dr[t%dr.length],pickNew(ls),pickNew(TALK.map((_,i)=>'t'+i).filter((x,i)=>TALK[i][2]===gr)),pickNew(sp),Object.keys(GM)[t%5]].filter(Boolean))]}
 // ---- mini-games (custom screens). They use .opts buttons and end in finish(), like every round ----
