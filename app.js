@@ -74,7 +74,8 @@ const sayList=(a,slow)=>{let i=0;const nx=()=>{if(i<a.length)say(a[i++],slow,()=
 const auto=t=>{if(D.o.au!==0)say(t)};
 const ear=t=>AU[t]?`<div><span class="ears"><button data-say="${t}">Hear it</button><button data-say="${t}" data-slow="1">Slowly</button></span></div>`:'';
 const pr=t=>PR[t]?`<span class="pr">${PR[t].split(' ').map(w=>w.includes('-')?`<span style="white-space:nowrap">${w}</span>`:w).join(' ')}</span>`:'';
-let LIST=[];document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)say(b.dataset.say,b.dataset.slow);const l=e.target.closest('[data-list]');if(l)sayList(LIST,l.dataset.slow)});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('span[data-say]')){e.preventDefault();e.target.click()}});
+let LIST=[];document.addEventListener('click',e=>{const ra=e.target.closest('[data-ra]');if(ra){if(ra.dataset.ra==='x'){raOff();stop()}else readAlong(ra.dataset.ra);return}const b=e.target.closest('[data-say]');if(b){if(RA)raOff();say(b.dataset.say,b.dataset.slow)}const l=e.target.closest('[data-list]');if(l)sayList(LIST,l.dataset.slow)});
 
 // ---- portfolio: recordings and writing stay on this device (IndexedDB) ----
 let dbp=null;const DB=()=>dbp||(dbp=new Promise((ok,no)=>{const r=indexedDB.open('german-first-steps',1);r.onupgradeneeded=()=>r.result.createObjectStore('port',{keyPath:'k'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
@@ -125,6 +126,16 @@ const filled=g=>g[0].replace('__',g[1]).replace(/\s*\(.*?\)\s*$/,'').replace(/^[
 const qG=g=>({id:'G'+g[0],h:`<div class="big">${g[0].replace('__','<span class="s1">____</span>')}</div><p>${g[g.length-1]}</p>`,ask:'Which word fits?',o:shuf(g.slice(1,-1)),a:g[1],x:`<b>${filled(g)}</b>`,v:filled(g),sk:'g'});
 const qO=o=>{const own=o[0].replace(/[.!?]$/,'').split(' ');return{id:'O'+o[0],h:`<p style="font-size:21px">${o[1]}</p>`,ask:'Tap the words in order.',b:own,t:shuf(own),j:' ',x:`<b>${o[0]}</b>`,v:o[0],sk:'w'}};
 const lines=(a,v)=>`<div class="story">${a.map(l=>`<button data-say="${l[0]}">${l[0]}${pr(l[0])}${l[1]?`<em>${l[1]}</em>`:''}</button>`).join('')}</div>`;
+// read-along story: every sentence with a picture strip; "Read to me" plays the sentences in turn and lights up each word as it is spoken.
+// ponytail: word times are estimated from word length (the voice gives no word times), so the light can run a little ahead or behind.
+const PIC=(()=>{const m={};NOUNS.forEach(n=>{m[n.s]=n.e;if(n.p!=='-')m[n.p]=n.e});return{...m,...NAMES}})();
+const scene=s=>[...new Set(toks(s).map(t=>PIC[t[1]]).filter(Boolean))].join(' ');
+const raV=r=>`<div class="pic">${r[1]}</div><h3>${r[0]}</h3><p class="ears"><button class="go" data-ra="">▶ Read to me</button><button data-ra="1">🐢 Slowly</button><button data-ra="x">■ Stop</button></p><div class="story">${r[2].map(l=>`<div class="ra" data-s="${esc(l[0])}">${scene(l[0])?`<div class="sc" aria-hidden="true">${scene(l[0])}</div>`:''}<p>${toks(l[0]).map(t=>`<span class="w"${AU[t[1]]?` role="button" tabindex="0" data-say="${esc(t[1])}"`:''}>${esc(t[0])}</span>`).join(' ')} <button class="sb" data-say="${esc(l[0])}" aria-label="Hear the sentence">🔊</button></p>${pr(l[0])}${l[1]?`<em>${l[1]}</em>`:''}</div>`).join('')}</div>`;
+let RA=0;const raOff=()=>{RA++;document.querySelectorAll('#stage .ra.on,#stage .w.hl').forEach(x=>x.classList.remove('on','hl'))};
+function readAlong(slow){raOff();const my=RA,rows=[...document.querySelectorAll('#stage .ra')];let i=0;
+ const run=()=>{if(my!==RA)return;rows.forEach(r=>r.classList.remove('on'));if(i>=rows.length)return raOff();const r=rows[i],ws=[...r.querySelectorAll('.w')],cum=[];let t=0;ws.forEach(w=>cum.push(t+=w.textContent.length+2));
+  r.classList.add('on');r.scrollIntoView({block:'center',behavior:'smooth'});say(r.dataset.s,slow,()=>{i++;setTimeout(run,window.FAST?0:400)});
+  const tick=()=>{if(my!==RA||!r.classList.contains('on'))return;if(player&&player.duration){const f=player.currentTime/player.duration*t;ws.forEach((w,k)=>w.classList.toggle('hl',f>(cum[k-1]||0)&&f<=cum[k]))}requestAnimationFrame(tick)};tick()};run()}
 const qT=(id,h,q,v)=>({id:'T'+id+q[0],h,ask:q[0]+(PR[q[0]]?pr(q[0]):''),o:shuf(q.slice(1)),a:q[1],x:q[1],v:AU[q[0]]?'':v,sk:'r'});
 // listening with no text: play the piece, then answer. lst = the lines to play
 const lisH=(t,e)=>`<div class="pic">${e}</div><h3>${t}</h3><p>No text here. Listen, as often as you like.</p><span class="ears"><button class="go" data-list="1">▶ Play</button><button data-list="1" data-slow="1">Slowly</button></span>`;
@@ -162,7 +173,7 @@ function build(id){const g={cards:[],q:[]},n=+id.slice(1),c=id[0];
  else if(c==='y'){const y=Y2[n],v=y[0].join(' ');g.cards=[{h:`<div class="big" style="font-size:25px">${y[0].join('<br>')}</div>${pr(v)}<p style="margin-top:12px">${y[1]}</p>${ear(v)}<p style="margin-top:12px">Clap the beat. Say it with the voice, then alone, then faster.</p>${recW('Y2'+n,v)}`,v}];g.q=[{id:'Y2'+n,h:`<div class="big" style="font-size:25px">${y[0].join('<br>')}</div>${ear(v)}`,ask:`What rhymes with ${y[2][0]}?`,o:shuf(y[2].slice(1)),a:y[2][1],x:`${y[2][0]} / ${y[2][1]}`,v:'',sk:'r'}]}
  else if(c==='s'){const s=S[n][1];g.cards=s.map(x=>({h:`<div class="big">${x[0]}</div>${s.abc?'':pr(x[0])}<p style="font-size:21px">${x[1]}</p>${ear(x[0])}`,v:x[0]}));const r=Math.random()*3|0;g.q=shuf(s).slice(0,10).map((x,i)=>qW(s,x,(i+r)%3))}
  else if(c==='w'){const w=W[n];g.cards=[{h:`<div class="ex"><h3>${w[0]}</h3><div>${w[1]}</div></div>${lines(w[2])}`,v:''}];g.q=[...shuf(w[3]).map(qG),...w[4].map(qO)]}
- else if(c==='r'){const r=R[n];g.cards=[{h:`<div class="pic">${r[1]}</div><h3>${r[0]}</h3>${lines(r[2])}${r[4]?`<p style="font-size:14px">${r[4]}</p>`:''}`,v:'',en:1}];g.q=r[3].map(q=>qT(r[0],`<h3>${r[1]} ${r[0]}</h3>${lines(r[2].map(l=>[l[0]]))}`,q,''))}
+ else if(c==='r'){const r=R[n];g.cards=[{h:`${raV(r)}${r[4]?`<p style="font-size:14px">${r[4]}</p>`:''}`,v:'',en:1}];g.q=r[3].map(q=>qT(r[0],`<h3>${r[1]} ${r[0]}</h3>${lines(r[2].map(l=>[l[0]]))}`,q,''))}
  else if(c==='p'){const p=+id[1],k=+id[2],d=P[p];
   if(k===0){g.cards=d.l.map(l=>{const v=l[3]+' '+plain(l);return{h:`<div class="let">${l[0]}</div><p>${l[1]}</p><div class="pic">${l[4]}</div><div class="big"><span class="${l[3]}">${l[3]}</span> ${l[2].replace('[','<span class="s1">').replace(']','</span>')}</div>${pr(v)}<p>${l[5]}</p>${ear(v)}`,v}});g.q=shuf(d.l).map(l=>qL(p,l))}
   if(k===1)g.q=shuf(d.w.filter(w=>w[1].includes('-'))).slice(0,9).map(w=>qB(p,w));
@@ -317,7 +328,7 @@ async function offline(){const el=$('off');if(location.protocol==='file:'||!('se
   else{el.innerHTML=`⏳ Downloading for offline: ${have} of ${f.files.length} files. Keep the app open and online.`;setTimeout(offline,2000)}}catch(e){el.textContent='Checking offline files…';setTimeout(offline,3000)}}
 if('serviceWorker' in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('sw.js').then(()=>offline()).catch(()=>{$('off').textContent='Offline saving is not available here.'});if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}else offline();
 
-function home(){if(G&&G.stop)G.stop();G=null;stop();$('stage').classList.remove('noen');$('game').hidden=true;$('home').hidden=false;
+function home(){if(G&&G.stop)G.stop();G=null;raOff();stop();$('stage').classList.remove('noen');$('game').hidden=true;$('home').hidden=false;
  const nx0=order.find(o=>!D.s[o]);
  const b=(id,t)=>`<button data-p="${id}">${t}<span class="st" aria-label="${D.s[id]||0} of 3 stars">${stars(D.s[id])}</span></button>`;
  const now=STEP.findIndex(s=>s.ids.some(o=>!D.s[o]));
