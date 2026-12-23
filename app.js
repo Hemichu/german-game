@@ -63,8 +63,8 @@ const r2x=i=>'r'+(G2RX+i),l1x=i=>'l'+(G1LX+i),l2x=i=>'l'+(G2LX+i);
 STEP.forEach((s,i)=>{if(s.gr===1)s.ids.push('h'+i);s.ids.push('c'+i);if(s.gr===2)s.m=M2[i-9]});
 const order=STEP.flatMap(s=>s.ids);
 const DR={A1:'der die das: grade 1',A2:'der die das: grade 2',V1:'Verb forms: grade 1',V2:'Verb forms: grade 2',P2:'Plurals',H2:'hat or ist?',Q2:'Past words: gespielt',D1:'Dictation: grade 1',D2:'Dictation: grade 2',N1:'Numbers to 20',N2:'Numbers to 100',T1:'Trace and write: grade 1',S1:'Dictation: sentences grade 1',S2:'Dictation: sentences grade 2',M1:'Mathe: grade 1',M2:'Mathe: grade 2',F1:'Kunst: colours and shapes',F2:'Kunst: tap the shape'};
-const SUBJ=[['Mathe','🔢',['dN1','dM1','dN2','dM2']],['Kunst','🎨',['dF1','dF2']],['Deutsch','📖',['dT1','dS1','dS2','dA1','dD1','dA2','dD2','dP2']],['Sport','⚽',['gP','r'+(G2R+1),'r'+(G2R+5),'r'+(G2R+7),'r'+(G2RX+1),'t13']],['Musik','🎵',Y2.map((_,i)=>'y'+i)],['Sachunterricht','🌱',['r'+(G2R+4),'r'+(G2R+12),'l'+(G1LX+1),'l'+(G1LX+3)]]];
-const GM={gP:'⚽ Penalty shootout',gR:'🤖 Robot directions',gF:'👂 Frau Wolf says',gM:'🃏 Memory pairs',gS:'⏱️ Speed round'};
+const SUBJ=[['Mathe','🔢',['dN1','dM1','dN2','dM2']],['Kunst','🎨',['dF1','dF2']],['Deutsch','📖',['dT1','dS1','dS2','dA1','dD1','dA2','dD2','dP2']],['Sport','⚽',['gP','gD','r'+(G2R+1),'r'+(G2R+5),'r'+(G2R+7),'r'+(G2RX+1),'t13']],['Musik','🎵',Y2.map((_,i)=>'y'+i)],['Sachunterricht','🌱',['r'+(G2R+4),'r'+(G2R+12),'l'+(G1LX+1),'l'+(G1LX+3)]]];
+const GM={gP:'⚽ Penalty shootout',gR:'🤖 Robot directions',gF:'👂 Frau Wolf says',gM:'🃏 Memory pairs',gS:'⏱️ Speed round',gD:'⚔️ Penalty duel: 2 players'};
 const label=id=>GM[id]?GM[id]:id==='hard'?'Tricky words':id==='exam'?'Quick test':id==='warm'?'Warm-up':id[0]==='x'?'Grade '+id[1]+' exam':id[0]==='c'?'👑 Boss: step check':id[0]==='d'?'🔁 '+DR[id.slice(1)]:id[0]==='l'?'👂 '+LI[+id.slice(1)][0]:id[0]==='t'?'💬 '+TALK[+id.slice(1)][0]:id[0]==='k'?'🎙️ Speak':/^[mh]\d/.test(id)?'✍️ Write':id[0]==='y'?'🎵 '+((Y2[+id.slice(1)]||[['Rhyme']])[0][0]).replace(/[,.!?]+$/,''):id[0]==='s'?S[+id.slice(1)][0]:id[0]==='w'?W[+id.slice(1)][0]:id[0]==='r'?R[+id.slice(1)][0]:'Pack '+(+id[1]+1)+', '+K[id[2]];
 
 // audio: one MP3 file per string, fetched as a blob (plays from the offline cache on every browser); the device voice is only a fallback
@@ -278,13 +278,22 @@ function todayPlan(){const t=today(),gr=curGr(),nx=order.filter(o=>!D.s[o]),due=
  const pickNew=a=>a.find(x=>!D.s[x])||a[t%a.length];
  return[...new Set([due?'warm':null,nx[0],nx[1],'d'+dr[t%dr.length],pickNew(ls),pickNew(TALK.map((_,i)=>'t'+i).filter((x,i)=>TALK[i][2]===gr)),pickNew(sp),Object.keys(GM)[t%5]].filter(Boolean))]}
 // ---- mini-games (custom screens). They use .opts buttons and end in finish(), like every round ----
-const mcQs=()=>(curGr()>1?['A2','V2','P2','H2','Q2','N2']:['A1','V1','N1']).flatMap(k=>DQ[k]());
+const mcQs=(g=curGr())=>(g>1?['A2','V2','P2','H2','Q2','N2']:['A1','V1','N1']).flatMap(k=>DQ[k]());
 const gameOn=id=>{G={id,cards:[],q:[],i:0,done:0,n:1,miss:0,bad:new Set(),rate:[]};$('home').hidden=true;$('game').hidden=false;scrollTo(0,0);$('bar').style.width='0'};
 const opts=q=>`<p><b>${q.ask}</b></p><div class="opts ${q.c||''}">${q.o.map(o=>`<button class="${/art/.test(q.c)?'b'+o:''}">${o}</button>`).join('')}</div>`;
 const mark=(q,ok)=>{srs(q.id,ok);if(ok)delete D.h[q.id];else D.h[q.id]=1;save()};
 const best=(k,v,low)=>{const o=D.b[k];if(o==null||(low?v<o:v>o)){D.b[k]=v;save();return true}return false};
 const bests=k=>['1','2'].map(p=>`${esc(pname(p))}: <b>${pdata(p).b&&pdata(p).b[k]!=null?pdata(p).b[k]:'–'}</b>`).join(' · ');
+// duel on one device: players take turns, each gets questions from their own grade, 5 shots each then sudden death; answers do not touch either player's review cards
+const grOf=p=>(STEP.find(s=>s.ids.some(o=>!pdata(p).s[o]))||{gr:2}).gr,duelW=()=>{try{return JSON.parse(localStorage.getItem('gfs-duel'))||{}}catch(e){return{}}};
 const GAME={
+gD(){gameOn('gD');const Q={1:shuf(mcQs(grOf('1'))),2:shuf(mcQs(grOf('2')))},sc={1:0,2:0},nm=p=>esc(pname(p));let t=0;
+ const show=()=>{if(t>=10&&t%2===0&&(sc[1]!==sc[2]||t>=16)){const w=sc[1]===sc[2]?0:sc[1]>sc[2]?'1':'2',dw=duelW();if(w)dw[w]=(dw[w]||0)+1;try{localStorage.setItem('gfs-duel',JSON.stringify(dw))}catch(e){}
+   return finish(`<div class="card"><div class="let">${sc[1]} : ${sc[2]}</div><div class="big">${w?'🏆 '+nm(w)+' gewinnt!':'Unentschieden!'}</div><p>Duel wins: ${nm('1')} <b>${dw[1]||0}</b> · ${nm('2')} <b>${dw[2]||0}</b></p></div>`,'gD')}
+  const p=t%2?'2':'1',q=Q[p][(t>>1)%Q[p].length];$('bar').style.width=Math.min(100,t*10)+'%';
+  $('stage').innerHTML=`<div class="card"><div class="pen">🥅</div><p><b>${nm('1')} ${sc[1]} : ${sc[2]} ${nm('2')}</b>${t>=10?' · sudden death!':` · shot ${(t>>1)+1} of 5`}</p><div class="big">${p==='1'?'🧒':'🧑'} ${nm(p)} shoots!</div>${q.h}</div>${opts(q)}<div id="fb" aria-live="polite"></div>`;if(q.snd)say(q.v);
+  $('stage').querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{const ok=b.textContent===q.a;if(ok)sc[p]++;$('stage').querySelectorAll('.opts button').forEach(x=>x.disabled=true);t++;
+   $('fb').innerHTML=`<div class="big">${ok?'⚽💥 TOR!':'🧤 Gehalten!'}</div><p>${q.x}</p>${pr(q.v)}<p><button class="go" id="nx">Next: ${t%2?nm('2'):nm('1')}</button></p>`;say(ok?'Tor!':q.v);$('nx').onclick=show})};show()},
 gP(){gameOn('gP');const qs=shuf(mcQs()).slice(0,5),cpu=qs.map(()=>Math.random()<.55);let i=0,me=0,them=0;
  const show=()=>{$('bar').style.width=i*20+'%';if(i>=5){const w=me>them;best('gP',me);return finish(`<div class="card"><div class="let">${me} : ${them}</div><div class="big">${w?'Gewonnen! 🏆':me===them?'Unentschieden!':'Verloren. Noch einmal!'}</div><p>Most goals: ${bests('gP')}</p></div>`,'gP')}
   const q=qs[i];$('stage').innerHTML=`<div class="card"><div class="pen">🥅</div><p>Shot ${i+1} of 5 · <b>You ${me} : ${them} Robo-Kickers</b></p>${q.h}</div>${opts(q)}<div id="fb" aria-live="polite"></div>`;if(q.snd)say(q.v);
@@ -363,7 +372,7 @@ function home(){if(G&&G.stop)G.stop();G=null;raOff();stop();$('stage').classList
  const lb=i=>b('l'+i,`<span style="font-size:30px">${LI[i][1]}</span><br>${LI[i][0]}`);$('lis').innerHTML=LI.map((_,i)=>i).filter(i=>LGR[i]===1).map(lb).join('')+g2('Grade 2')+LI.map((_,i)=>i).filter(i=>LGR[i]===2).map(lb).join('');
  const tb=i=>b('t'+i,`<span style="font-size:30px">${TALK[i][1]}</span><br>${TALK[i][0]}`);$('talks').innerHTML=TALK.map((_,i)=>i).filter(i=>TALK[i][2]===1).map(tb).join('')+g2('Grade 2')+TALK.map((_,i)=>i).filter(i=>TALK[i][2]===2).map(tb).join('');
  $('school').innerHTML=SUBJ.map(([t,e,ids])=>`<div class="card" style="margin-bottom:12px"><h3>${e} ${t}</h3><div class="grid wide">${ids.map(i=>b(i,label(i))).join('')}</div></div>`).join('');
- $('games').innerHTML=Object.keys(GM).map(k=>`<button data-p="${k}">${GM[k]}<span class="st">${k==='gM'?'Fewest moves':'Best'}: ${bests(k).replace(/<\/?b>/g,'')}</span></button>`).join('');
+ $('games').innerHTML=Object.keys(GM).map(k=>`<button data-p="${k}">${GM[k]}<span class="st">${k==='gD'?`Wins: ${esc(pname('1'))} ${duelW()[1]||0} · ${esc(pname('2'))} ${duelW()[2]||0}`:`${k==='gM'?'Fewest moves':'Best'}: ${bests(k).replace(/<\/?b>/g,'')}`}</span></button>`).join('');
  $('players').innerHTML=['1','2'].map(p=>`<button data-pl="${p}" class="${p===PL?'on':''}" aria-pressed="${p===PL}">${p==='1'?'🧒':'🧑'} ${esc(pname(p))}</button>`).join('')+'<button id="pln" aria-label="Change this player’s name">✏️</button>';
  const ci=Math.max(0,STEP.findIndex(s=>s.ids.some(o=>!D.s[o])));$('where').innerHTML=`📍 Bo is in <b>${CITY[ci]}</b>${D.st.n?` · 🔥 ${D.st.n} day${D.st.n>1?'s':''} in a row`:''}`;
  $('drills').innerHTML=Object.keys(DR).map(k=>b('d'+k,DR[k])).join('');
