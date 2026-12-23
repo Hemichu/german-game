@@ -6,9 +6,10 @@ http.createServer((q, r) => { let f = decodeURIComponent(q.url.split('?')[0]); i
   fs.readFile(p, (e, d) => { if (e) { r.writeHead(404); r.end(); return } r.writeHead(200, { 'Content-Type': TYPES[path.extname(p)] || 'application/octet-stream' }); r.end(d) }) }).listen(8765);
 const URL = process.env.URL || 'http://localhost:8765/', SHOTS = '/app/tools/pw/shots'; fs.mkdirSync(SHOTS, { recursive: true });
 const PLAY = async ids => { const w = ms => new Promise(r => setTimeout(r, ms)), out = []; let rounds = 0;
+  window.FAST = 1;
   for (const id of ids) { play(id); rounds++; let n = 0;
-    for (; n < 700; n++) { const q = s => document.getElementById(s);
-      if (q('eh')) break;
+    for (; n < 1500; n++) { const q = s => document.getElementById(s); await w(0);
+      if (q('eh')) { if (TP && q('en')) { q('en').click(); continue } break }
       if (q('cn')) { q('cn').click(); continue }
       if (q('nx')) { q('nx').click(); continue }
       const rt = [...document.querySelectorAll('#stage .rt')]; if (rt.length) { rt[Math.random() * rt.length | 0].click(); await w(80); continue }
@@ -19,7 +20,7 @@ const PLAY = async ids => { const w = ms => new Promise(r => setTimeout(r, ms)),
       const qq = G.q[0]; let b = L[Math.random() * L.length | 0];
       if (qq && Math.random() < .8) { const want = qq.b ? qq.b[document.querySelectorAll('#slot span').length] : qq.a, r = L.find(x => x.textContent === want); if (r) b = r }
       b.click() }
-    if (n >= 700) out.push('stuck ' + id);
+    if (n >= 1500) out.push('stuck ' + id);
     if (document.documentElement.scrollWidth > innerWidth + 1) out.push('too wide ' + id);
     const eh = document.getElementById('eh'); eh ? eh.click() : home() }
   return { rounds, out } };
@@ -36,7 +37,7 @@ for (const [name, viewport] of [['phone', { width: 390, height: 844 }], ['deskto
   console.log(`[${name}] after reload with ${net}: audio clips playable from the offline cache ${au.ok}/${au.total}`, au.bad.length ? au.bad : '');
   if (au.ok !== au.total) fail++;
   await g.click('[data-t=path]'); await g.screenshot({ path: `${SHOTS}/${name}-home.png` });
-  const ids = await g.evaluate(() => [...new Set([...order, 'exam', 'x1', 'x2', 'warm', 'hard', ...Object.keys(DR).map(k => 'd' + k), ...LI.map((_, i) => 'l' + i), ...S.map((_, i) => 's' + i), ...W.map((_, i) => 'w' + i), ...R.map((_, i) => 'r' + i)])]);
+  const ids = await g.evaluate(() => [...new Set(['today', ...Object.keys(GAME), 'gF', ...order, 'exam', 'x1', 'x2', 'warm', 'hard', ...Object.keys(DR).map(k => 'd' + k), ...LI.map((_, i) => 'l' + i), ...S.map((_, i) => 's' + i), ...W.map((_, i) => 'w' + i), ...R.map((_, i) => 'r' + i)])]);
   for (const [id, shot] of [['dP2', 'drill'], [await g.evaluate(() => 'l' + (G2L + 1)), 'listen'], ['m1', 'write'], ['c9', 'check'], [await g.evaluate(() => 'r' + (G2R + 1)), 'story']]) {
     await g.evaluate(i => play(i), id); for (let k = 0; k < 2; k++) if (await g.$('#cn')) await g.click('#cn'); await g.screenshot({ path: `${SHOTS}/${name}-${shot}.png`, fullPage: true }); await g.evaluate(() => home()) }
   const r = await g.evaluate(PLAY, ids);
@@ -46,11 +47,14 @@ for (const [name, viewport] of [['phone', { width: 390, height: 844 }], ['deskto
   await g.click('[data-t=goal]'); await g.screenshot({ path: `${SHOTS}/${name}-goal.png`, fullPage: true });
   // backup -> wipe -> restore
   await g.click('[data-t=mine]'); const [dl] = await Promise.all([g.waitForEvent('download'), g.click('#bk')]); const file = `${SHOTS}/backup-${name}.json`; await dl.saveAs(file);
-  await g.evaluate(() => { localStorage.clear(); D = { s: {}, h: {}, c: {}, o: {}, r: {}, g: {}, e: {} }; home() });
+  await g.evaluate(() => { localStorage.clear(); D = fresh(); home() });
   await g.setInputFiles('#rs', file); await g.waitForTimeout(800);
   const back = await g.evaluate(() => Object.values(D.s).reduce((a, b) => a + b, 0));
   console.log(`[${name}] backup ${Math.round(fs.statSync(file).size / 1024)} KB; stars after wipe + restore: ${back} (before ${st.stars})`); if (back !== st.stars) fail++;
   await g.reload(); const kept = await g.evaluate(() => Object.values(D.s).reduce((a, b) => a + b, 0)); console.log(`[${name}] stars after another offline reload: ${kept}`);
+  // second player: own empty progress, switching back keeps player 1's stars
+  const pl = await g.evaluate(() => { document.querySelector('[data-pl="2"]').click(); const two = Object.keys(D.s).length; play('gS'); home(); document.querySelector('[data-pl="1"]').click(); return { two, one: Object.values(D.s).reduce((a, b) => a + b, 0) } });
+  console.log(`[${name}] player 2 starts with ${pl.two} rounds done; back to player 1: ${pl.one} stars`); if (pl.two !== 0 || pl.one !== kept) fail++;
   console.log(`[${name}] page errors: ${err.length ? err.slice(0, 5).join(' | ') : 'none'}`); if (err.length) fail++;
   await b.close() }
 console.log(fail ? `FAILED (${fail})` : 'ALL PASSED'); process.exit(fail ? 1 : 0);

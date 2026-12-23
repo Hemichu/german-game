@@ -3,7 +3,9 @@ const rng=(a,b)=>Array.from({length:b-a},(_,i)=>a+i),today=()=>Math.floor(Date.n
 // grade 1 extras and grade 2 are appended to the grade 1 tables, never inserted, so v3 ids (s3, w2, r7 …) and saved stars keep their meaning
 const G1R=R.length;R.push(...R1X);
 const G2S=S.length;S.push(...S2);const G2W=W.length;W.push(...W2);const G2R=R.length;R.push(...R2);
-const LI=[...L1,...L2],G2L=L1.length;
+const G2RX=R.length;R.push(...R2X);
+const LI=[...L1,...L2,...L1X,...L2X],G2L=L1.length,G1LX=L1.length+L2.length,G2LX=G1LX+L1X.length,LGR=LI.map((_,i)=>i<G2L||(i>=G1LX&&i<G2LX)?1:2);
+WR2.push(...WR2X);
 // kinds 0-4 keep their numbers so saved stars still fit; KO is the order shown
 const K=['Letters','Syllables','der die das','Read','Speak','Listen','Spell','Mini stories','Rhyme'],KO=[0,5,1,6,2,3,7,8,4],SO=[8,9,10,0,1,2,3,4,5,6,7,11,12,13,14,15,16,17,18,19,20,21,22,23,24],KEY='german-first-steps';
 const CAN=['I can name every letter and say its sound.','I can read a new short sentence out loud.','I can write down easy words that I hear.','I can say my name, my age and where I come from.','I can ask for help, for the toilet and to hear it again.','I can count to 20.','I can talk about my family, my day and what I like for one minute.','I can follow a five-minute children’s cartoon roughly.'];
@@ -22,9 +24,15 @@ w:['Point at ten things: Das ist ein … / eine …','Say what you and two other
 r:['Tell it back with your own lost thing.','Describe your first day at school in four sentences.','Write a shopping list in German.','Draw the story in four boxes. Tell it from the pictures.','Write your own day with three clock times.','Read it aloud with a sneezing voice.','Watch a goal and shout one German sentence about it.','Explain in one sentence why Robo is wrong.','Tell it from the bunny’s side.','Pick your own five words for tomorrow.']};
 const doIt=id=>/^p/.test(id)?`Then try a step for Pack ${+id[1]+1}, listed under its rounds.`:TRY[id[0]]&&TRY[id[0]][+id.slice(1)];
 // D: s stars, h mistakes, c ticks, o options, x best quick test, r spaced repetition {id:[box,dueDay]}, g green cards {step:date}, e exam results
-let D={s:{},h:{},c:{},o:{},r:{},g:{},e:{}};const load=o=>{if(o&&o.s)D={s:o.s,h:o.h||{},c:o.c||{},o:o.o||{},x:o.x,r:o.r||{},g:o.g||{},e:o.e||{}}};
-try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+// two players, each with their own progress. Player 1 keeps v3's storage key, so v3 progress carries over.
+// D: s stars, h mistakes, c ticks, o options (n = name), x quick test, r spaced repetition {id:[box,dueDay]}, g green cards, e exams, b game bests, st streak
+let PL=localStorage.getItem('gfs-player')||'1';const pkey=p=>p==='1'?KEY:KEY+':'+p;
+const fresh=()=>({s:{},h:{},c:{},o:{},r:{},g:{},e:{},b:{},st:{}});
+let D=fresh();const load=o=>{if(o&&o.s)D={...fresh(),...o}};
+const loadPl=p=>{PL=p;D=fresh();try{load(JSON.parse(localStorage.getItem(pkey(p))))}catch(e){}};loadPl(PL);
+const save=()=>{try{localStorage.setItem(pkey(PL),JSON.stringify(D))}catch(e){}};
+const pdata=p=>p===PL?D:(()=>{try{return JSON.parse(localStorage.getItem(pkey(p)))||fresh()}catch(e){return fresh()}})();
+const pname=p=>((pdata(p).o||{}).n)||(p==='1'?'Player 1':'Player 2');
 const stars=n=>'★'.repeat(n||0)+'☆'.repeat(3-(n||0));
 const packs=(i,ks)=>ks.map(k=>'p'+i+k);
 const s2=i=>'s'+(G2S+i),w2=i=>'w'+(G2W+i),r2=i=>'r'+(G2R+i),l2=i=>'l'+(G2L+i);
@@ -48,10 +56,13 @@ const STEP=[
 {gr:2,t:'Step 15: feeling ill, finding the way',g:'Say what hurts, say where things are, and use his and her.',h:'Write a get-well card.',ids:[s2(9),s2(8),w2(7),w2(11),r2(9),r2(15),r2(13),l2(1),'k6','m6','y6','dD2']},
 {gr:2,t:'Step 16: stories and trips',g:'Read longer stories, tell others what to do and tell a whole trip.',h:'Write the story of a trip.',ids:[w2(10),r2(10),r2(11),r2(14),l2(3),'k7','m7','y7','dQ2']}];
 // every step ends with a writing round (grade 1: the pad task; grade 2: mN above) and a step check that earns a green card
+const r2x=i=>'r'+(G2RX+i),l1x=i=>'l'+(G1LX+i),l2x=i=>'l'+(G2LX+i);
+[[2,[l1x(0)]],[3,[l1x(1)]],[6,[l1x(2)]],[7,[l1x(3)]],[9,['m8']],[10,[r2x(2),l2x(3),'m9']],[11,[r2x(1),l2x(0),'m10']],[12,[r2x(0),l2x(1),'m11']],[13,['m12']],[14,[r2x(3),l2x(2),'m13']],[15,[r2x(4),'m14']],[16,[r2x(5),'m15']]].forEach(([i,a])=>STEP[i].ids.push(...a));
 STEP.forEach((s,i)=>{if(s.gr===1)s.ids.push('h'+i);s.ids.push('c'+i);if(s.gr===2)s.m=M2[i-9]});
 const order=STEP.flatMap(s=>s.ids);
 const DR={A1:'der die das: grade 1',A2:'der die das: grade 2',V1:'Verb forms: grade 1',V2:'Verb forms: grade 2',P2:'Plurals',H2:'hat or ist?',Q2:'Past words: gespielt',D1:'Dictation: grade 1',D2:'Dictation: grade 2',N1:'Numbers to 20',N2:'Numbers to 100'};
-const label=id=>id==='hard'?'Tricky words':id==='exam'?'Quick test':id==='warm'?'Warm-up':id[0]==='x'?'Grade '+id[1]+' exam':id[0]==='c'?'🟩 Step check':id[0]==='d'?'🔁 '+DR[id.slice(1)]:id[0]==='l'?'👂 '+LI[+id.slice(1)][0]:id[0]==='k'?'🎙️ Speak':/^[mh]\d/.test(id)?'✍️ Write':id[0]==='y'?'🎵 Rhyme':id[0]==='s'?S[+id.slice(1)][0]:id[0]==='w'?W[+id.slice(1)][0]:id[0]==='r'?R[+id.slice(1)][0]:'Pack '+(+id[1]+1)+', '+K[id[2]];
+const GM={gP:'⚽ Penalty shootout',gR:'🤖 Robot directions',gF:'👂 Frau Wolf says',gM:'🃏 Memory pairs',gS:'⏱️ Speed round'};
+const label=id=>GM[id]?GM[id]:id==='hard'?'Tricky words':id==='exam'?'Quick test':id==='warm'?'Warm-up':id[0]==='x'?'Grade '+id[1]+' exam':id[0]==='c'?'👑 Boss: step check':id[0]==='d'?'🔁 '+DR[id.slice(1)]:id[0]==='l'?'👂 '+LI[+id.slice(1)][0]:id[0]==='k'?'🎙️ Speak':/^[mh]\d/.test(id)?'✍️ Write':id[0]==='y'?'🎵 Rhyme':id[0]==='s'?S[+id.slice(1)][0]:id[0]==='w'?W[+id.slice(1)][0]:id[0]==='r'?R[+id.slice(1)][0]:'Pack '+(+id[1]+1)+', '+K[id[2]];
 
 // audio: one MP3 file per string, fetched as a blob (plays from the offline cache on every browser); the device voice is only a fallback
 const urls={};let player=null;
@@ -78,7 +89,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('.rb,.pb');
  if(!navigator.mediaDevices||!window.MediaRecorder){b.textContent='No microphone here';return}
  try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),ch=[];mr=new MediaRecorder(st);mr.ondataavailable=x=>x.data.size&&ch.push(x.data);
   mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());const blob=new Blob(ch,{type:mr.mimeType||'audio/webm'});w._url=URL.createObjectURL(blob);w.querySelector('.pb').hidden=false;b.textContent='🎙️ Record again';b.classList.remove('on');
-   put({k:w.dataset.id+'|'+Date.now(),id:w.dataset.id,t:w.dataset.m,d:new Date().toISOString(),kind:'rec',blob}).catch(()=>{})};
+   put({k:w.dataset.id+'|'+Date.now(),pl:PL,id:w.dataset.id,t:w.dataset.m,d:new Date().toISOString(),kind:'rec',blob}).catch(()=>{})};
   stop();mr.start();b.textContent='⏹ Stop';b.classList.add('on')}catch(err){b.textContent='Microphone not allowed: allow it in the browser settings'}});
 // writing pad: finger or pen on lined paper, optional faint letters to trace
 const padW=g=>`<canvas class="pad" width="900" height="560" data-g="${esc(g||'')}" aria-label="Writing pad: write with your finger"></canvas><div class="nav"><button class="pclr">Clear</button></div>`;
@@ -145,6 +156,7 @@ function build(id){const g={cards:[],q:[]},n=+id.slice(1),c=id[0];
  else if(c==='x')return exam(+id[1]);
  else if(c==='c')return check(n);
  else if(c==='d')g.q=drill(DQ[id.slice(1)]());
+ else if(id==='gF'){const ps=uniq(NN(curGr()));g.q=shuf(ps).slice(0,10).map(n=>({id:'F'+n.s,h:`<div class="big">👂 Frau Wolf sagt …</div>${ear(tapSay(n))}`,ask:'Tap the right picture.',o:shuf([n,...pick(ps,n,3)]).map(x=>x.e),a:n.e,c:'pics',x:`<b>${tapSay(n)}</b>`,v:tapSay(n),snd:1,sk:'l'}))}
  else if(c==='l'){const x=LI[n];g.lst=x[2];g.q=x[3].map(q=>qLi(id,x,q))}
  else if(c==='k'){const k=K2[n];g.cards=k.map(t=>({h:`<div class="big">${t[1]}</div>${pr(t[1])}<p style="font-size:20px">${t[0]}</p><p>Listen, record yourself, compare, record again.</p>${ear(t[1])}${recW('K'+t[1],t[1])}`,v:t[1]}));g.q=shuf(k).map(qK)}
  else if(c==='y'){const y=Y2[n],v=y[0].join(' ');g.cards=[{h:`<div class="big" style="font-size:25px">${y[0].join('<br>')}</div>${pr(v)}<p style="margin-top:12px">${y[1]}</p>${ear(v)}<p style="margin-top:12px">Clap the beat. Say it with the voice, then alone, then faster.</p>${recW('Y2'+n,v)}`,v}];g.q=[{id:'Y2'+n,h:`<div class="big" style="font-size:25px">${y[0].join('<br>')}</div>${ear(v)}`,ask:`What rhymes with ${y[2][0]}?`,o:shuf(y[2].slice(1)),a:y[2][1],x:`${y[2][0]} / ${y[2][1]}`,v:'',sk:'r'}]}
@@ -167,7 +179,7 @@ function check(i){const pool=STEP[i].ids.filter(x=>!/^[chm]/.test(x)).flatMap(x=
  const q=[...by('r').slice(0,3),...by('l').slice(0,3),...by('w').slice(0,3),...by('g').slice(0,3)];
  if(q.length<12)q.push(...shuf(pool.filter(x=>x.sk!=='s'&&!q.includes(x))).slice(0,12-q.length));
  const sp=by('s')[0]||qK(['Say one German sentence you learned in this step.','']);
- return{cards:[{h:`<div class="let">🟩</div><h3>Step check: ${STEP[i].t}</h3><p>Reading, listening, writing and grammar: 12 questions, plus one thing to say. Get 80% right first time to win this step’s green card (Grüne Karte).</p>`,v:''}],q:[...shuf(q),{...sp,rec:1}]}}
+ return{cards:[{h:`<div class="let">👑</div><h3>Boss: ${STEP[i].t}</h3><p>Reading, listening, writing and grammar: 12 questions, plus one thing to say. Beat the boss with 80% right first time and win this step’s green card (Grüne Karte) 🟩. Then Bo travels on from ${CITY[i]}.</p>`,v:''}],q:[...shuf(q),{...sp,rec:1}]}}
 // grade exam: four parts, each passed at 80%. Reading and listening use texts that never appear in lessons.
 function exam(gr){const ex=EXAM.filter(e=>e[0]===gr),RT=ex.find(e=>e[1]==='R'),LT=ex.find(e=>e[1]==='L'),tag=(a,p)=>a.map(q=>({...q,part:p}));
  const rd=tag(RT[4].map(q=>qT('X'+RT[2],`<h3>${RT[2]}</h3>${lines(RT[3].map(l=>[l]))}`,q,'')),'R');
@@ -180,6 +192,8 @@ function exam(gr){const ex=EXAM.filter(e=>e[0]===gr),RT=ex.find(e=>e[1]==='R'),L
 let G=null;
 function play(id){
  if(/^[mh]\d/.test(id))return writeTask(id);
+ if(id==='today'){TP={list:todayPlan(),i:0};return play(TP.list[0])}
+ if(GAME[id])return GAME[id]();
  G={id,...build(id),i:0,miss:0,done:0,bad:new Set(),rate:[]};G.seen=[...G.q];
  G.n=G.q.length;if(!G.n)return home();LIST=G.lst||[];$('home').hidden=true;$('game').hidden=false;scrollTo(0,0);G.cards.length?card():ask()}
 const bar=()=>$('bar').style.width=100*(G.cards.length?(G.i+G.done)/(G.cards.length+G.n):G.done/G.n)+'%';
@@ -218,37 +232,83 @@ function end(){const id=G.id,c=id[0],ex=id==='exam',free=['hard','warm'].include
   html=`<div class="card"><div class="let">${pass?'🟩':ok+' / '+t.length}</div><div class="big">${pass?'Grüne Karte! Green card for '+STEP[i].t.split(':')[0]:'Almost.'}</div><p>${pass?`${ok} of ${t.length} right first time.`:`You need ${need} of ${t.length}. Play this step’s rounds again, then retry: the questions change.`}</p></div>`}
  else{const n=G.miss===0?3:G.miss<3?2:1,ok=G.n-G.miss;if(ex)D.x=Math.max(D.x||0,ok);else if(!free)D.s[id]=Math.max(D.s[id]||0,n);save();
   html=`<div class="card">${free?'':ex?`<div class="let">${ok} / ${G.n}</div>`:`<div class="let" style="color:var(--red)">${stars(n)}</div>`}<div class="big">${ex?(ok>=21?'Geschafft!':'Fast!'):n===3?'Perfekt!':'Gut gemacht!'}</div><p>${ex?(ok>=21?'That is a grade 1 pass. Now try the four-part grade 1 exam.':'You need 21. Practise your tricky words, then try again.'):n===3?'No mistakes.':'Play it again for three stars, or move on.'}</p></div>${!free&&!ex&&doIt(id)?`<div class="card"><h3>Now in real life</h3><p>${doIt(id)}</p></div>`:''}`}
- const nx=order.find(o=>!D.s[o]);$('bar').style.width='100%';
- $('stage').innerHTML=html+`<div class="opts">${nx?`<button class="go" id="en">Next: ${label(nx)}</button>`:''}${free?'':'<button id="ea">Play again</button>'}<button id="eh">Home</button></div>`;
- if(nx)$('en').onclick=()=>play(nx);if($('ea'))$('ea').onclick=()=>play(id);$('eh').onclick=home}
+ finish(html,id)}
+// end screen for every round, game and writing task: today's plan goes on, streak counts the day
+let TP=null;const bump=()=>{const t=today(),s=D.st;if(s.last===t)return;s.n=s.last===t-1?(s.n||0)+1:1;s.last=t;save()};
+function finish(html,id){bump();const free=['hard','warm'].includes(id),tn=TP&&TP.list[TP.i+1],nx=order.find(o=>!D.s[o]);
+ if(TP&&!tn){html+=`<div class="card"><div class="big">🎉 Today’s 15 minutes: done!</div><p>🔥 ${D.st.n} day${D.st.n>1?'s':''} in a row. Bo is proud of you.</p></div>`;TP=null}
+ $('bar').style.width='100%';$('stage').innerHTML=html+`<div class="opts">${tn?`<button class="go" id="en">Today ${TP.i+2} of ${TP.list.length}: ${label(tn)}</button>`:nx?`<button class="go" id="en">Next: ${label(nx)}</button>`:''}${free?'':'<button id="ea">Play again</button>'}<button id="eh">Home</button></div>`;
+ if($('en'))$('en').onclick=()=>{if(tn){TP.i++;play(tn)}else play(nx)};if($('ea'))$('ea').onclick=()=>play(id);$('eh').onclick=home}
+const curGr=()=>(STEP.find(s=>s.ids.some(o=>!D.s[o]))||{gr:2}).gr;
+const uniq=ns=>ns.filter(n=>ns.filter(m=>m.e===n.e).length===1); // nouns whose picture is not shared, so the picture alone is a fair answer
+// today's 15 minutes: review, the next new round, a drill, a listening piece, speaking, and a game. Changes every day.
+function todayPlan(){const t=today(),gr=curGr(),nx=order.filter(o=>!D.s[o]),due=allQ().some(q=>D.r[q.id]&&D.r[q.id][1]<=t);
+ const dr=(gr>1?['A2','V2','P2','H2','Q2','D2','N2']:['A1','V1','D1','N1']),ls=LI.map((_,i)=>'l'+i).filter((x,i)=>LGR[i]===gr),sp=gr>1?K2.map((_,i)=>'k'+i):P.map((_,i)=>'p'+i+'4');
+ const pickNew=a=>a.find(x=>!D.s[x])||a[t%a.length];
+ return[...new Set([due?'warm':null,nx[0],nx[1],'d'+dr[t%dr.length],pickNew(ls),pickNew(sp),Object.keys(GM)[t%5]].filter(Boolean))]}
+// ---- mini-games (custom screens). They use .opts buttons and end in finish(), like every round ----
+const mcQs=()=>(curGr()>1?['A2','V2','P2','H2','Q2','N2']:['A1','V1','N1']).flatMap(k=>DQ[k]());
+const gameOn=id=>{G={id,cards:[],q:[],i:0,done:0,n:1,miss:0,bad:new Set(),rate:[]};$('home').hidden=true;$('game').hidden=false;scrollTo(0,0);$('bar').style.width='0'};
+const opts=q=>`<p><b>${q.ask}</b></p><div class="opts ${q.c||''}">${q.o.map(o=>`<button class="${/art/.test(q.c)?'b'+o:''}">${o}</button>`).join('')}</div>`;
+const mark=(q,ok)=>{srs(q.id,ok);if(ok)delete D.h[q.id];else D.h[q.id]=1;save()};
+const best=(k,v,low)=>{const o=D.b[k];if(o==null||(low?v<o:v>o)){D.b[k]=v;save();return true}return false};
+const bests=k=>['1','2'].map(p=>`${esc(pname(p))}: <b>${pdata(p).b&&pdata(p).b[k]!=null?pdata(p).b[k]:'–'}</b>`).join(' · ');
+const GAME={
+gP(){gameOn('gP');const qs=shuf(mcQs()).slice(0,5),cpu=qs.map(()=>Math.random()<.55);let i=0,me=0,them=0;
+ const show=()=>{$('bar').style.width=i*20+'%';if(i>=5){const w=me>them;best('gP',me);return finish(`<div class="card"><div class="let">${me} : ${them}</div><div class="big">${w?'Gewonnen! 🏆':me===them?'Unentschieden!':'Verloren. Noch einmal!'}</div><p>Most goals: ${bests('gP')}</p></div>`,'gP')}
+  const q=qs[i];$('stage').innerHTML=`<div class="card"><div class="pen">🥅</div><p>Shot ${i+1} of 5 · <b>You ${me} : ${them} Robo-Kickers</b></p>${q.h}</div>${opts(q)}<div id="fb" aria-live="polite"></div>`;if(q.snd)say(q.v);
+  $('stage').querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{const ok=b.textContent===q.a;mark(q,ok);if(ok)me++;if(cpu[i])them++;$('stage').querySelectorAll('.opts button').forEach(x=>x.disabled=true);
+   $('fb').innerHTML=`<div class="big">${ok?'⚽💥 TOR!':'🧤 Gehalten! Saved.'}</div><p>${q.x}</p>${pr(q.v)}<p>Robo-Kickers shoot … ${cpu[i]?'goal for them.':'missed!'}</p><p><button class="go" id="nx">Next shot</button></p>`;say(ok?'Tor!':q.v);$('nx').onclick=()=>{i++;show()}})};show()},
+gR(){gameOn('gR');let r=0,score=0;const gr=curGr();
+ const show=()=>{$('bar').style.width=r*20+'%';if(r>=5){best('gR',score);return finish(`<div class="card"><div class="let">🤖 ${score} / 5</div><div class="big">${score>3?'Super programmiert!':'Gut gemacht!'}</div><p>Best: ${bests('gR')}</p></div>`,'gR')}
+  let x=2,y=2;const k=Math.min(4,1+(r>>1)+(gr>1?1:0)),cmd=[];
+  while(cmd.length<k){const n=Math.random()*3|0,d=Math.random()*4|0,nx=x+DIRS[d][1]*(n+1),ny=y+DIRS[d][2]*(n+1);if(nx<0||nx>4||ny<0||ny>4)continue;cmd.push([n,d]);x=nx;y=ny}
+  LIST=cmd.map(c=>robSay(...c));
+  $('stage').innerHTML=`<div class="card"><p><b>Robo starts in the middle.</b> Listen to the commands, then tap where he ends up. (${k} command${k>1?'s':''})</p><span class="ears"><button class="go" data-list="1">▶ Play</button><button data-list="1" data-slow="1">Slowly</button></span></div><div class="opts grid5">${rng(0,25).map(c=>`<button aria-label="row ${(c/5|0)+1}, column ${c%5+1}">${c===12?'🤖':''}</button>`).join('')}</div><div id="fb" aria-live="polite"></div>`;sayList(LIST);
+  $('stage').querySelectorAll('.grid5 button').forEach((b,c)=>b.onclick=()=>{const ok=c===y*5+x;if(ok)score++;$('stage').querySelectorAll('.grid5 button').forEach(z=>z.disabled=true);$('stage').querySelectorAll('.grid5 button')[y*5+x].textContent='⭐';
+   $('fb').innerHTML=`<div class="big">${ok?'Richtig!':'Hier war Robo ⭐'}</div><p>${LIST.join('<br>')}</p><p><button class="go" id="nx">Next</button></p>`;$('nx').onclick=()=>{r++;show()}})};show()},
+gM(){gameOn('gM');const ns=shuf(uniq(NN(curGr()))).slice(0,6),cards=shuf([...ns.map(n=>({k:n.s,t:n.e,n})),...ns.map(n=>({k:n.s,t:art(n.a,n.s),n}))]);let open=[],moves=0,got=0;
+ $('stage').innerHTML=`<div class="card"><p><b>Find the pairs:</b> picture and German word. Each card speaks when you turn it.</p><p>Moves: <b id="mv">0</b></p></div><div class="opts mem">${cards.map(()=>'<button>❓</button>').join('')}</div>`;
+ const bs=[...$('stage').querySelectorAll('.mem button')];
+ bs.forEach((b,i)=>b.onclick=()=>{if(open.length>1||open.includes(i)||b.disabled)return;b.innerHTML=cards[i].t;say(cards[i].n.a+' '+cards[i].n.s);open.push(i);if(open.length<2)return;moves++;$('mv').textContent=moves;
+  const[a,c]=open;if(cards[a].k===cards[c].k){bs[a].disabled=bs[c].disabled=true;bs[a].classList.add('ok');bs[c].classList.add('ok');open=[];got++;$('bar').style.width=got/6*100+'%';
+   if(got===6){const nb=best('gM',moves,1);setTimeout(()=>finish(`<div class="card"><div class="let">🃏</div><div class="big">All pairs in ${moves} moves!${nb?' New best!':''}</div><p>Fewest moves: ${bests('gM')}</p></div>`,'gM'),window.FAST?0:700)}}
+  else setTimeout(()=>{bs[a].textContent=bs[c].textContent='❓';open=[]},window.FAST?0:1100)})},
+gS(){gameOn('gS');const qs=shuf(mcQs()),secs=window.FAST?4:60,t0=Date.now();let i=0,score=0,over=false;
+ const done=()=>{if(over)return;over=true;clearInterval(tick);const nb=best('gS',score);finish(`<div class="card"><div class="let">⏱️ ${score}</div><div class="big">${nb?'New record!':'Time is up!'}</div><p>Best: ${bests('gS')}</p><p>Duel: now let the other player try. Switch player on the home screen.</p></div>`,'gS')};
+ const tick=setInterval(()=>{const left=secs-((Date.now()-t0)/1000|0);if($('tm'))$('tm').textContent=Math.max(0,left);$('bar').style.width=Math.min(100,(Date.now()-t0)/10/secs)+'%';if(left<=0)done()},250);G.stop=()=>clearInterval(tick);
+ const show=()=>{if(over)return;const q=qs[i++%qs.length];$('stage').innerHTML=`<div class="card"><p>⏱️ <b id="tm">${Math.max(0,secs-((Date.now()-t0)/1000|0))}</b> s · Score <b>${score}</b></p>${q.h}</div>${opts(q)}`;
+  $('stage').querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{const ok=b.textContent===q.a;mark(q,ok);if(ok){score++;show()}else{b.classList.add('no');b.disabled=true;$('stage').querySelector('.opts').insertAdjacentHTML('afterend',`<p>${q.x}</p>`);setTimeout(show,window.FAST?0:900)}})};show()}};
 // writing task: pad and/or typing, a model answer on request, then a parent marks it 1-3. Saved to My work with the date.
 const WRUB=[['3 – Strong','The task is done: full sentences, verb in second place, nouns with capitals, few spelling slips.'],['2 – On the way','Mostly done; some words missing or sentences broken, several spelling slips.'],['1 – Not yet','Only a few words, or copied from the model. Try again tomorrow.']];
 function writeTask(id){const n=+id.slice(1),g=id[0]==='m'?WR2[n]:[STEP[n].h,'',''];G={id,cards:[],q:[],i:0,done:0,n:1,miss:0,bad:new Set(),rate:[]};$('home').hidden=true;$('game').hidden=false;scrollTo(0,0);$('bar').style.width='0';
  $('stage').innerHTML=`<div class="card"><h3>✍️ ${g[0]}</h3>${g[2]?`<p>Use: <b>${g[2]}</b></p>`:''}<p>Write with your finger or a pen on the pad, or type below. Writing on paper is fine too: then just mark it below.</p>${padW('')}<p style="margin-top:10px">Type it (optional):</p><textarea id="wt" rows="5" lang="de" spellcheck="false"></textarea>${kbd}</div>${g[1]?`<p><button id="wm">Show a model answer</button></p><div id="wmb"></div>`:''}<div class="card" style="margin-top:12px"><h3>Mark it (parent or teacher)</h3>${WRUB.map((r,i)=>`<p><button class="rt" data-r="${3-i}">${r[0]}</button> ${r[1]}</p>`).join('')}</div>`;
  initPads();if(g[1])$('wm').onclick=()=>{$('wmb').innerHTML=`<div class="card"><p style="font-size:20px">${g[1]}</p>${pr(g[1])}${ear(g[1])}</div>`};
  $('stage').querySelectorAll('.rt').forEach(b=>b.onclick=async()=>{const r=+b.dataset.r,cv=$('stage').querySelector('canvas');D.s[id]=Math.max(D.s[id]||0,r);save();
-  try{await put({k:id+'|'+Date.now(),id,t:g[0],d:new Date().toISOString(),kind:'write',text:$('wt').value,img:cv.toDataURL('image/png'),mark:r})}catch(e){}
-  $('bar').style.width='100%';const nx=order.find(o=>!D.s[o]);$('stage').innerHTML=`<div class="card"><div class="let" style="color:var(--red)">${stars(r)}</div><div class="big">Saved to My work.</div><p>Compare it with your writing in a month.</p></div><div class="opts">${nx?`<button class="go" id="en">Next: ${label(nx)}</button>`:''}<button id="eh">Home</button></div>`;if(nx)$('en').onclick=()=>play(nx);$('eh').onclick=home})}
+  try{await put({k:id+'|'+Date.now(),pl:PL,id,t:g[0],d:new Date().toISOString(),kind:'write',text:$('wt').value,img:cv.toDataURL('image/png'),mark:r})}catch(e){}
+  finish(`<div class="card"><div class="let" style="color:var(--red)">${stars(r)}</div><div class="big">Saved to My work.</div><p>Compare it with your writing in a month.</p></div>`,id)})}
 function tab(t){D.o.t=t;document.querySelectorAll('[data-tab]').forEach(e=>e.hidden=e.dataset.tab!==t);document.querySelectorAll('[data-t]').forEach(e=>{e.setAttribute('role','tab');e.setAttribute('aria-selected',e.dataset.t===t)});if(t==='mine')mine()}
 
 // ---- extra tabs and home parts (added here so the v3 page markup stays as it was) ----
 document.querySelector('.hero p').textContent='Grades 1 and 2, from the very first letter. Short rounds with Bo the badger.';
 document.querySelector('[data-tab=path] h2').textContent='Your path: grade 1, then grade 2';
 document.querySelector('[data-tab=path] p').innerHTML='Start at Step 0 and go down. About 15 minutes a day. The red button is always the next round. Every step ends with a <b>step check</b>: pass it to win a <b>green card</b> 🟩. After Step 8 and Step 16, take the grade exam under “Am I there?”.';
+$('next').insertAdjacentHTML('beforebegin','<div id="players" class="pl"></div><p id="where" style="margin:4px 0"></p><p><button class="go" id="todayb">▶ Today’s 15 minutes</button></p>');$('next').classList.remove('go');
 $('tot').parentElement.insertAdjacentHTML('afterend','<p><button id="warm"></button></p><div id="gcards" class="gc"></div>');
-document.querySelector('[data-t=goal]').insertAdjacentHTML('beforebegin','<button data-t="drill">Drills</button>');
+$('todayb').onclick=()=>play('today');
+document.querySelector('[data-t=goal]').insertAdjacentHTML('beforebegin','<button data-t="games">Games</button><button data-t="drill">Drills</button>');
 document.querySelector('[data-t=help]').insertAdjacentHTML('beforebegin','<button data-t="mine">My work</button>');
-document.querySelector('[data-tab=help]').insertAdjacentHTML('beforebegin',`<div data-tab="drill"><h2>Drills: the foundations, again and again</h2><p>Each round is 15 items. Your mistakes and the cards due for review come first, then new ones. Play as often as you like.</p><div class="grid wide" id="drills"></div><h2>Writing pad</h2><p>Free practice: trace and write.</p><div class="card">${padW('Aa Bb Cc')}</div></div><div data-tab="mine"><h2>My work</h2><p id="off"></p><div class="nav" style="justify-content:flex-start;flex-wrap:wrap"><button id="bk" class="go">Save a backup file</button><label class="file"><input type="file" id="rs" accept=".json,application/json"> Restore a backup</label></div><p style="font-size:15px">Your recordings, writing and stars stay on this device; nothing is uploaded. The phone and the computer do not sync: save a backup on one, restore it on the other.</p><h2>Recordings and writing</h2><div id="port"></div></div>`);
+document.querySelector('[data-tab=help]').insertAdjacentHTML('beforebegin',`<div data-tab="games"><h2>Games</h2><p>Quick fun with the words of your grade. The two players’ best scores are kept, so you can duel.</p><div class="grid wide" id="games"></div></div><div data-tab="drill"><h2>Drills: the foundations, again and again</h2><p>Each round is 15 items. Your mistakes and the cards due for review come first, then new ones. Play as often as you like.</p><div class="grid wide" id="drills"></div><h2>Writing pad</h2><p>Free practice: trace and write.</p><div class="card">${padW('Aa Bb Cc')}</div></div><div data-tab="mine"><h2>My work</h2><p id="off"></p><div class="nav" style="justify-content:flex-start;flex-wrap:wrap"><button id="bk" class="go">Save a backup file</button><label class="file"><input type="file" id="rs" accept=".json,application/json"> Restore a backup</label></div><p style="font-size:15px">Your recordings, writing and stars stay on this device and are saved after every answer; nothing is uploaded. The backup holds both players. The phone and the computer do not sync: save a backup on one, restore it on the other.</p><h2>Recordings and writing</h2><div id="port"></div></div>`);
 document.querySelector('[data-tab=stories]').insertAdjacentHTML('beforeend','<h2>Listen, no text</h2><p>Hear a short piece with no words on screen, then answer.</p><div class="grid wide" id="lis"></div>');
 $('exr').insertAdjacentHTML('afterend','<h2>Grade exams: four parts</h2><p>Reading, Listening, Writing and grammar, Speaking. Each part needs 80%. Speaking is marked by a parent or a German speaker.</p><div class="nav" style="justify-content:flex-start"><button class="go" id="x1b">Grade 1 exam</button><button class="go" id="x2b">Grade 2 exam</button></div><div id="rep"></div><h2>Grade 2: can I do this?</h2><div id="can2"></div>');
 $('x1b').onclick=()=>play('x1');$('x2b').onclick=()=>play('x2');
 
 async function mine(){const el=$('port');try{const p=(await all()).sort((a,b)=>b.d.localeCompare(a.d));
- el.innerHTML=p.length?p.map(o=>`<div class="card" style="margin-bottom:10px"><p><b>${o.d.slice(0,10)}</b> · ${o.kind==='rec'?'🎙️ '+esc(o.t):'✍️ '+esc(o.t)+(o.mark?' · '+stars(o.mark):'')}</p>${o.kind==='rec'?`<audio controls preload="none" src="${URL.createObjectURL(o.blob)}"></audio>`:`${o.text?`<p style="white-space:pre-wrap">${esc(o.text)}</p>`:''}<img alt="handwriting" src="${o.img}" style="width:100%;max-width:450px;background:#fff;border-radius:12px">`}</div>`).join(''):'<p>Nothing yet. Record yourself in a 🎙️ Speak round or write in a ✍️ Write round.</p>'}catch(e){el.textContent='Saving recordings is not available in this browser mode.'}}
+ const mineP=p.filter(o=>(o.pl||'1')===PL);el.innerHTML=mineP.length?mineP.map(o=>`<div class="card" style="margin-bottom:10px"><p><b>${o.d.slice(0,10)}</b> · ${o.kind==='rec'?'🎙️ '+esc(o.t):'✍️ '+esc(o.t)+(o.mark?' · '+stars(o.mark):'')}</p>${o.kind==='rec'?`<audio controls preload="none" src="${URL.createObjectURL(o.blob)}"></audio>`:`${o.text?`<p style="white-space:pre-wrap">${esc(o.text)}</p>`:''}<img alt="handwriting" src="${o.img}" style="width:100%;max-width:450px;background:#fff;border-radius:12px">`}</div>`).join(''):'<p>Nothing yet. Record yourself in a 🎙️ Speak round or write in a ✍️ Write round.</p>'}catch(e){el.textContent='Saving recordings is not available in this browser mode.'}}
 const b64=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)});
 $('bk').onclick=async()=>{let port=[];try{port=await Promise.all((await all()).map(async o=>({...o,blob:o.blob?await b64(o.blob):undefined})))}catch(e){}
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'german-first-steps',v:1,at:new Date().toISOString(),D,port})],{type:'application/json'}));a.download='german-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove()};
-$('rs').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text()),d=o.app==='german-first-steps'?o.D:o;if(!d||!d.s)throw 0;load(d);save();
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'german-first-steps',v:2,at:new Date().toISOString(),D,players:{1:pdata('1'),2:pdata('2')},port})],{type:'application/json'}));a.download='german-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove()};
+$('rs').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text()),d=o.app==='german-first-steps'?o.D:o;if(!d||!d.s)throw 0;if(o.players){for(const p of ['1','2'])if(o.players[p]&&o.players[p].s)localStorage.setItem(pkey(p),JSON.stringify(o.players[p]));loadPl(PL)}else{load(d);save()}
  for(const x of o.port||[]){if(x.blob)x.blob=await (await fetch(x.blob)).blob();await put(x)}home();tab('mine');alert('Backup restored.')}catch(err){alert('That file is not a backup from this app.')}e.target.value=''};
 // offline status: are all files in the offline cache?
 async function offline(){const el=$('off');if(location.protocol==='file:'||!('serviceWorker' in navigator)){el.textContent='Opened as a file: it works here, but to play in flight mode on a phone, install it from its web address.';return}
@@ -257,11 +317,11 @@ async function offline(){const el=$('off');if(location.protocol==='file:'||!('se
   else{el.innerHTML=`⏳ Downloading for offline: ${have} of ${f.files.length} files. Keep the app open and online.`;setTimeout(offline,2000)}}catch(e){el.textContent='Checking offline files…';setTimeout(offline,3000)}}
 if('serviceWorker' in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('sw.js').then(()=>offline()).catch(()=>{$('off').textContent='Offline saving is not available here.'});if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}else offline();
 
-function home(){G=null;stop();$('stage').classList.remove('noen');$('game').hidden=true;$('home').hidden=false;
+function home(){if(G&&G.stop)G.stop();G=null;stop();$('stage').classList.remove('noen');$('game').hidden=true;$('home').hidden=false;
  const nx0=order.find(o=>!D.s[o]);
  const b=(id,t)=>`<button data-p="${id}">${t}<span class="st" aria-label="${D.s[id]||0} of 3 stars">${stars(D.s[id])}</span></button>`;
  const now=STEP.findIndex(s=>s.ids.some(o=>!D.s[o]));
- $('path').innerHTML=STEP.map((s,i)=>{const k=s.ids.filter(o=>D.s[o]).length,all=k===s.ids.length,mk='n'+i;return `${i===0||s.gr!==STEP[i-1].gr?`<li class="gh"><h2>Grade ${s.gr}</h2></li>`:''}<li class="${i===now?'now':all?'ok':''}"><b>${D.g[i]?'🟩':all?'✓':i}</b><details ${i===now?'open':''}><summary><span>${s.t}<br><small>${k} of ${s.ids.length} rounds${D.g[i]?' · green card':''}</small></span></summary><p><b>Then you can:</b> ${s.g}</p><div class="grid">${s.ids.map(o=>b(o,label(o).replace(/^Pack \d, /,'')).replace('<button','<button'+(o===nx0?' class="go"':''))).join('')}</div><label><input type="checkbox" id="canh${i}" ${D.c['h'+i]?'checked':''}><span><b>On paper.</b> ${s.h}</span></label>${i>0&&i<7?`<p>Real-life steps for this pack are under Letters.</p>`:''}${s.m?`<p><b>Out in the real world</b> (links need internet):</p>${s.m.map((m,j)=>`<label><input type="checkbox" id="can${mk}${j}" ${D.c[mk+j]?'checked':''}><span><b>${m[0]}.</b> ${m[1]}${m[3]?` <a href="${m[3]}" target="_blank" rel="noopener">${m[2]}</a>`:''}</span></label>`).join('')}`:''}</details></li>`}).join('');
+ $('path').innerHTML=STEP.map((s,i)=>{const k=s.ids.filter(o=>D.s[o]).length,all=k===s.ids.length,mk='n'+i;return `${i===0||s.gr!==STEP[i-1].gr?`<li class="gh"><h2>Grade ${s.gr}</h2></li>`:''}<li class="${i===now?'now':all?'ok':''}"><b>${D.g[i]?'🟩':all?'✓':i}</b><details ${i===now?'open':''}><summary><span>${s.t}<br><small>📍 ${CITY[i]} · ${k} of ${s.ids.length} rounds${D.g[i]?' · green card':''}</small></span></summary><p><b>Then you can:</b> ${s.g}</p><div class="grid">${s.ids.map(o=>b(o,label(o).replace(/^Pack \d, /,'')).replace('<button','<button'+(o===nx0?' class="go"':''))).join('')}</div><label><input type="checkbox" id="canh${i}" ${D.c['h'+i]?'checked':''}><span><b>On paper.</b> ${s.h}</span></label>${i>0&&i<7?`<p>Real-life steps for this pack are under Letters.</p>`:''}${s.m?`<p><b>Out in the real world</b> (links need internet):</p>${s.m.map((m,j)=>`<label><input type="checkbox" id="can${mk}${j}" ${D.c[mk+j]?'checked':''}><span><b>${m[0]}.</b> ${m[1]}${m[3]?` <a href="${m[3]}" target="_blank" rel="noopener">${m[2]}</a>`:''}</span></label>`).join('')}`:''}</details></li>`}).join('');
  const g2=t=>`<h3 style="grid-column:1/-1;margin-top:14px">${t}</h3>`;
  $('sets').innerHTML=SO.map(i=>b('s'+i,S[i][0])).join('')+g2('Grade 2')+rng(G2S,S.length).map(i=>b('s'+i,S[i][0])).join('');
  const cur=Math.max(0,P.findIndex((_,i)=>KO.some(k=>!D.s['p'+i+k])));
@@ -269,7 +329,10 @@ function home(){G=null;stop();$('stage').classList.remove('noen');$('game').hidd
  $('work').innerHTML=rng(0,G2W).map(i=>b('w'+i,W[i][0])).join('')+g2('Grade 2')+rng(G2W,W.length).map(i=>b('w'+i,W[i][0])).join('');
  const st=i=>b('r'+i,`<span style="font-size:30px">${R[i][1]}</span><br>${R[i][0]}`);
  $('long').innerHTML=rng(0,G2R).map(st).join('')+g2('Grade 2')+rng(G2R,R.length).map(st).join('');
- $('lis').innerHTML=LI.map((x,i)=>(i===G2L?g2('Grade 2'):'')+b('l'+i,`<span style="font-size:30px">${x[1]}</span><br>${x[0]}`)).join('');
+ const lb=i=>b('l'+i,`<span style="font-size:30px">${LI[i][1]}</span><br>${LI[i][0]}`);$('lis').innerHTML=LI.map((_,i)=>i).filter(i=>LGR[i]===1).map(lb).join('')+g2('Grade 2')+LI.map((_,i)=>i).filter(i=>LGR[i]===2).map(lb).join('');
+ $('games').innerHTML=Object.keys(GM).map(k=>`<button data-p="${k}">${GM[k]}<span class="st">${k==='gM'?'Fewest moves':'Best'}: ${bests(k).replace(/<\/?b>/g,'')}</span></button>`).join('');
+ $('players').innerHTML=['1','2'].map(p=>`<button data-pl="${p}" class="${p===PL?'on':''}" aria-pressed="${p===PL}">${p==='1'?'🧒':'🧑'} ${esc(pname(p))}</button>`).join('')+'<button id="pln" aria-label="Change this player’s name">✏️</button>';
+ const ci=Math.max(0,STEP.findIndex(s=>s.ids.some(o=>!D.s[o])));$('where').innerHTML=`📍 Bo is in <b>${CITY[ci]}</b>${D.st.n?` · 🔥 ${D.st.n} day${D.st.n>1?'s':''} in a row`:''}`;
  $('drills').innerHTML=Object.keys(DR).map(k=>b('d'+k,DR[k])).join('');
  $('can').innerHTML=CAN.map((c,i)=>`<label><input type="checkbox" id="can${i}" ${D.c[i]?'checked':''}>${c}</label>`).join('');
  $('can2').innerHTML=CAN2.map((c,i)=>`<label><input type="checkbox" id="canG${i}" ${D.c['G'+i]?'checked':''}>${c}</label>`).join('');
@@ -283,9 +346,10 @@ function home(){G=null;stop();$('stage').classList.remove('noen');$('game').hidd
  const C=['#ff8a1f','#2f7de1','#37a862','#fff','#b04fd0'],m=Math.min(11,3+Math.floor(t/25));
  $('sweets').innerHTML=Array.from({length:m},(_,i)=>`<circle cx="${194+(i*29)%84}" cy="${158-Math.floor(i/3)*19+(i%3)*5}" r="14" fill="${C[i%5]}"/><path d="M${187+(i*29)%84} ${153-Math.floor(i/3)*19+(i%3)*5}q4-6 10-5" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>`).join('');
  $('tpr').textContent='Pronunciation: '+(D.o.pr===0?'off':'on');$('tau').textContent='Play sound by itself: '+(D.o.au===0?'off':'on');document.body.classList.toggle('nopr',D.o.pr===0);tab(D.o.t||'path');initPads()}
-$('home').addEventListener('click',e=>{const b=e.target.closest('[data-p]'),t=e.target.closest('[data-t]');if(b)play(b.dataset.p);if(t){tab(t.dataset.t);save()}});
+$('home').addEventListener('click',e=>{const pb=e.target.closest('[data-pl]');if(pb){loadPl(pb.dataset.pl);localStorage.setItem('gfs-player',PL);home();return}if(e.target.closest('#pln')){const n=prompt('Name for this player:',pname(PL));if(n&&n.trim()){D.o.n=n.trim().slice(0,20);save();home()}return}
+ const b=e.target.closest('[data-p]'),t=e.target.closest('[data-t]');if(b)play(b.dataset.p);if(t){tab(t.dataset.t);save()}});
 $('home').addEventListener('change',e=>{if(!e.target.id.startsWith('can'))return;D.c[e.target.id.slice(3)]=e.target.checked?1:0;save();const d=e.target.closest('details');if(d&&d.closest('.pack'))d.firstElementChild.textContent=`Out in the real world: ${d.querySelectorAll(':checked').length} of 4 done`});
 $('tpr').onclick=()=>{D.o.pr=D.o.pr===0?1:0;save();home()};$('tau').onclick=()=>{D.o.au=D.o.au===0?1:0;save();home()};
 $('hard').onclick=()=>play('hard');$('exam').onclick=()=>play('exam');$('quit').onclick=home;
-let arm=0;$('reset').onclick=()=>{if(!arm){arm=1;$('reset').textContent='Tap again to delete all stars';setTimeout(()=>{arm=0;$('reset').textContent='Reset my stars'},4000)}else{D={s:{},h:{},c:{},o:D.o,r:{},g:{},e:{}};save();home();scrollTo(0,0)}};
+let arm=0;$('reset').onclick=()=>{if(!arm){arm=1;$('reset').textContent='Tap again to delete all stars';setTimeout(()=>{arm=0;$('reset').textContent='Reset my stars'},4000)}else{D={...fresh(),o:D.o};save();home();scrollTo(0,0)}};
 home();

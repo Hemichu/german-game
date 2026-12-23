@@ -13,4 +13,9 @@ K2.forEach(k=>k.forEach(t=>a(t[1])));WR2.forEach(w=>a(w[1]));Y2.forEach(y=>a(y[0
 NOUNS.forEach(n=>{a(n.a+' '+n.s);if(n.p!=='-')a('die '+n.p)});
 VERBS.forEach(v=>{v.f.forEach((f,p)=>a(vSay(p,f)));a(perfSay(v))});
 for(let n=0;n<=100;n++)a(numWord(n));
+R2X.forEach(r=>{r[2].forEach(l=>a(l[0]));r[3].forEach(q=>a(q[0]))});
+L2X.concat(L1X).forEach(l=>{l[2].forEach(a);l[3].forEach(q=>a(q[0]))});
+WR2X.forEach(w=>a(w[1]));
+for(let n=0;n<3;n++)for(let d=0;d<4;d++)a(robSay(n,d));
+NOUNS.forEach(n=>a(tapSay(n)));
 console.log(JSON.stringify([...o]));

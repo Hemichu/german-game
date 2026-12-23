@@ -21,7 +21,11 @@ canvas.pad{width:100%;height:auto;touch-action:none;background:var(--card);borde
 #ty,#wt{width:100%;font:inherit;font-size:22px;padding:10px 12px;border-radius:14px;border:3px solid var(--soft);background:var(--card);color:var(--ink)}
 table.rep{width:100%;border-collapse:collapse;margin:10px 0}table.rep td{padding:8px;border-top:2px solid var(--soft)}
 label.file{background:var(--card);border-radius:16px;padding:6px 14px;cursor:pointer}label.file input{max-width:200px}
-.rt{min-width:150px;margin-right:6px;background:var(--soft);font-weight:700}'''
+.rt{min-width:150px;margin-right:6px;background:var(--soft);font-weight:700}
+.pl{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.pl button{min-height:44px;font-size:16px}.pl .on{background:var(--ink);color:var(--bg);font-weight:700}
+.pen{font-size:60px;line-height:1}.pics button{font-size:44px}.opts.pics{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid5{display:grid!important;grid-template-columns:repeat(5,1fr);gap:6px;max-width:380px;margin:auto}.grid5 button{aspect-ratio:1;font-size:28px;padding:0;min-height:44px}
+.mem{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px}.mem button{min-height:84px;font-size:20px;line-height:1.2}.mem button:has(> b),.mem .ok{font-size:18px}.ok{background:#1d7a43!important;color:#fff!important}'''
 t = t.replace('</style></head>', css + '\n</style></head>', 1)
 open(f'{W}/index.html', 'w').write(t)
 
