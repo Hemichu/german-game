@@ -38,7 +38,7 @@ for (const [name, viewport] of [['phone', { width: 390, height: 844 }], ['deskto
   if (au.ok !== au.total) fail++;
   await g.click('[data-t=path]'); await g.screenshot({ path: `${SHOTS}/${name}-home.png` });
   const ids = await g.evaluate(() => [...new Set(['today', ...Object.keys(GAME), 'gF', ...order, 'exam', 'x1', 'x2', 'warm', 'hard', ...Object.keys(DR).map(k => 'd' + k), ...LI.map((_, i) => 'l' + i), ...S.map((_, i) => 's' + i), ...W.map((_, i) => 'w' + i), ...R.map((_, i) => 'r' + i)])]);
-  for (const [id, shot] of [['dP2', 'drill'], [await g.evaluate(() => 'l' + (G2L + 1)), 'listen'], ['m1', 'write'], ['c9', 'check'], ['t0', 'talk'], [await g.evaluate(() => 'r' + (G2R + 1)), 'story']]) {
+  for (const [id, shot] of [['dP2', 'drill'], [await g.evaluate(() => 'l' + (G2L + 1)), 'listen'], ['m1', 'write'], ['c9', 'check'], ['t0', 'talk'], ['dF2', 'art'], ['dM1', 'math'], [await g.evaluate(() => 'r' + (G2R + 1)), 'story']]) {
     await g.evaluate(i => play(i), id); for (let k = 0; k < 2; k++) if (await g.$('#cn')) await g.click('#cn'); await g.screenshot({ path: `${SHOTS}/${name}-${shot}.png`, fullPage: true }); await g.evaluate(() => home()) }
   // read-along: tap Read to me, a sentence and a word must light up while the audio plays
   await g.evaluate(() => play('r0')); await g.click('[data-ra=""]');
@@ -50,6 +50,7 @@ for (const [name, viewport] of [['phone', { width: 390, height: 844 }], ['deskto
   const st = await g.evaluate(() => ({ stars: Object.values(D.s).reduce((a, b) => a + b, 0), cards: Object.keys(D.g).length, srs: Object.keys(D.r).length, exams: D.e }));
   console.log(`[${name}] played ${r.rounds} rounds offline. Problems: ${r.out.length ? r.out.join(' | ') : 'none'}`); if (r.out.length) fail++;
   console.log(`[${name}] state: ${st.stars} stars, ${st.cards} green cards, ${st.srs} cards in spaced repetition, exams ${JSON.stringify(st.exams)}`);
+  await g.click('[data-t=school]'); await g.screenshot({ path: `${SHOTS}/${name}-school.png`, fullPage: true });
   await g.click('[data-t=goal]'); await g.screenshot({ path: `${SHOTS}/${name}-goal.png`, fullPage: true });
   // backup -> wipe -> restore
   await g.click('[data-t=mine]'); const [dl] = await Promise.all([g.waitForEvent('download'), g.click('#bk')]); const file = `${SHOTS}/backup-${name}.json`; await dl.saveAs(file);

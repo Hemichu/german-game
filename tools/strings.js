@@ -20,4 +20,6 @@ for(let n=0;n<3;n++)for(let d=0;d<4;d++)a(robSay(n,d));
 NOUNS.forEach(n=>a(tapSay(n)));
 R.concat(R1X,R2,R2X).forEach(r=>r[2].forEach(l=>toks(l[0]).forEach(t=>a(t[1]))));
 TALK.forEach(t=>t[3].forEach(l=>{a(l[1]);toks(l[1]).forEach(w=>a(w[1]))}));
+MA1.concat(MA2).forEach(m=>a(m[0]));NOUNS.filter(n=>n.g===1&&n.p!=='-').forEach(n=>a(cntSay(n)));
+FORM.forEach(f=>{a(f[0]+' '+f[1]);FARB2.forEach(c=>a(formSay(f,c)))});FARB.forEach(c=>a(c[0]));a('Welche Farbe ist das?');a('Welche Form ist das?');
 console.log(JSON.stringify([...o]));
